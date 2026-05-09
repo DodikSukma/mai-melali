@@ -98,8 +98,8 @@ Open [http://localhost:3000](http://localhost:3000) in your browser.
 
 | Name | Role |
 |------|------|
-| Indri Regita | Product & Project Lead |
-| Bli Dodik | Tech Lead |
+| Dana Suyoga | Programmer |
+| Bli Dodik | Programmer |
 
 ---
 
