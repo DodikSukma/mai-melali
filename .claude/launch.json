@@ -1,0 +1,12 @@
+{
+  "version": "0.0.1",
+  "configurations": [
+    {
+      "name": "maimelali-frontend",
+      "runtimeExecutable": "npm",
+      "runtimeArgs": ["run", "dev"],
+      "cwd": "/Users/indriregita/Desktop/ATALA PROJECT/Project/maimelali/web/frontend",
+      "port": 3001
+    }
+  ]
+}
