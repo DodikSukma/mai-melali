@@ -3,6 +3,7 @@
 import { useState, useEffect } from "react";
 import { Menu, X } from "lucide-react";
 import Image from "next/image";
+import Link from "next/link";
 
 const navLinks = [
   { label: "Cara Kerja", href: "#cara-kerja" },
@@ -71,12 +72,18 @@ export default function Navbar() {
 
             {/* Desktop CTAs */}
             <div className="hidden md:flex items-center gap-3">
-              <button className="text-sm font-semibold text-teal hover:text-teal-dark transition-colors duration-200">
+              <Link
+                href="/login"
+                className="text-sm font-semibold text-teal hover:text-teal-dark transition-colors duration-200"
+              >
                 Masuk
-              </button>
-              <button className="px-5 py-2.5 bg-teal text-white text-sm font-semibold rounded-full hover:bg-teal-dark active:scale-95 transition-all duration-200 shadow-warm-sm hover:shadow-warm">
+              </Link>
+              <Link
+                href="/register"
+                className="px-5 py-2.5 bg-teal text-white text-sm font-semibold rounded-full hover:bg-teal-dark active:scale-95 transition-all duration-200 shadow-warm-sm hover:shadow-warm"
+              >
                 Daftar Sekarang
-              </button>
+              </Link>
             </div>
 
             {/* Mobile hamburger */}
@@ -126,15 +133,23 @@ export default function Navbar() {
             </button>
           ))}
           <hr className="my-4 border-gray-100" />
-          <button className="w-full text-left px-4 py-3 text-base font-semibold text-teal hover:bg-teal-light rounded-xl transition-all duration-200">
+          <Link
+            href="/login"
+            onClick={() => setIsOpen(false)}
+            className="w-full text-left px-4 py-3 text-base font-semibold text-teal hover:bg-teal-light rounded-xl transition-all duration-200 block"
+          >
             Masuk
-          </button>
+          </Link>
         </nav>
 
         <div className="px-4 pb-8">
-          <button className="w-full py-3.5 bg-teal text-white font-bold rounded-full hover:bg-teal-dark active:scale-95 transition-all duration-200 shadow-warm">
+          <Link
+            href="/register"
+            onClick={() => setIsOpen(false)}
+            className="block w-full py-3.5 bg-teal text-white font-bold rounded-full hover:bg-teal-dark active:scale-95 transition-all duration-200 shadow-warm text-center"
+          >
             Daftar Sekarang
-          </button>
+          </Link>
         </div>
       </div>
     </>
