@@ -22,12 +22,12 @@ const benefits = [
 
 export default function LoginPage() {
   const router = useRouter()
-  const [email,    setEmail]    = useState("")
+  const [email, setEmail] = useState("")
   const [password, setPassword] = useState("")
   const [remember, setRemember] = useState(false)
-  const [showPw,   setShowPw]   = useState(false)
-  const [loading,  setLoading]  = useState(false)
-  const [error,    setError]    = useState("")
+  const [showPw, setShowPw] = useState(false)
+  const [loading, setLoading] = useState(false)
+  const [error, setError] = useState("")
 
   async function handleSubmit(e: React.FormEvent) {
     e.preventDefault()
@@ -41,7 +41,7 @@ export default function LoginPage() {
     setLoading(true)
     try {
       const { data } = await api.post<{ data: LoginResponse }>("/auth/login", {
-        email:    email.trim().toLowerCase(),
+        email: email.trim().toLowerCase(),
         password,
       })
       const { access_token, refresh_token, user } = data.data
@@ -68,7 +68,7 @@ export default function LoginPage() {
       >
         <div className="absolute -top-24 -left-24 w-72 h-72 rounded-full opacity-10" style={{ background: "#fff" }} />
         <div className="absolute -bottom-32 -right-20 w-96 h-96 rounded-full opacity-10" style={{ background: "#fff" }} />
-        <div className="absolute top-1/2 -right-16 w-48 h-48 rounded-full opacity-5"  style={{ background: "#fff" }} />
+        <div className="absolute top-1/2 -right-16 w-48 h-48 rounded-full opacity-5" style={{ background: "#fff" }} />
 
         {/* Logo */}
         <div className="relative z-10">
@@ -192,13 +192,12 @@ export default function LoginPage() {
             <label className="flex items-center gap-3 cursor-pointer group">
               <div
                 onClick={() => setRemember(!remember)}
-                className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200 shrink-0 ${
-                  remember ? "bg-teal border-teal" : "border-gray-300 bg-white group-hover:border-teal/50"
-                }`}
+                className={`w-5 h-5 rounded-md border-2 flex items-center justify-center transition-all duration-200 shrink-0 ${remember ? "bg-teal border-teal" : "border-gray-300 bg-white group-hover:border-teal/50"
+                  }`}
               >
                 {remember && (
                   <svg width="11" height="9" viewBox="0 0 11 9" fill="none">
-                    <path d="M1 4L4 7L10 1" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round"/>
+                    <path d="M1 4L4 7L10 1" stroke="white" strokeWidth="2" strokeLinecap="round" strokeLinejoin="round" />
                   </svg>
                 )}
               </div>

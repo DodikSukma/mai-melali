@@ -1,0 +1,834 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-context" content="Visit Service API Documentation — Port 8004">
+  <title>Visit Service — MaiMelali Docs</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+  <nav class="navbar">
+    <button class="icon-btn sidebar-toggle" id="sidebarToggle">☰</button>
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-mark">M</div>
+      <div><div>MaiMelali</div><div class="brand-sub">Documentation</div></div>
+    </a>
+    <div class="navbar-search">
+      <button class="search-trigger" id="searchTrigger">
+        <span class="search-icon">🔍</span><span>Cari dokumentasi...</span>
+        <span class="search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
+      </button>
+    </div>
+    <div class="navbar-actions">
+      <button class="icon-btn" id="themeToggle">🌙</button>
+    </div>
+  </nav>
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-modal">
+      <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Cari endpoint, halaman, tabel...">
+      </div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-footer"><span><kbd>↑</kbd><kbd>↓</kbd> navigasi</span><span><kbd>↵</kbd> buka</span><span><kbd>Esc</kbd> tutup</span></div>
+    </div>
+  </div>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><nav class="sidebar-nav" id="sidebarNav"></nav></aside>
+    <main class="content">
+      <div class="content-inner">
+
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+          <a href="../index.html">Home</a>
+          <span class="breadcrumb-sep">›</span>
+          <a href="#">API Reference</a>
+          <span class="breadcrumb-sep">›</span>
+          <span>Visit Service</span>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-header-badge">Port 8004</div>
+          <h1 class="page-title">Visit Service</h1>
+          <p class="page-subtitle">Manajemen QR code, pencatatan kunjungan, statistik, dan inter-service communication. Base URL: <code>http://localhost:8004/api/v1</code></p>
+        </div>
+
+        <!-- Overview -->
+        <section id="overview">
+          <h2>Overview</h2>
+
+          <div class="info-box">
+            <div class="info-box-label">Base URL</div>
+            <div class="info-box-value"><code>http://localhost:8004/api/v1</code></div>
+          </div>
+
+          <p>Visit Service adalah layanan inti yang menghubungkan <strong>guide</strong> dengan <strong>pemilik usaha</strong> melalui mekanisme scan QR code. Layanan ini bertanggung jawab untuk:</p>
+
+          <ul>
+            <li>Membuat dan mengelola QR code unik per usaha</li>
+            <li>Memvalidasi QR code sebelum kunjungan dikonfirmasi</li>
+            <li>Mencatat setiap kunjungan dengan pencegahan duplikasi</li>
+            <li>Berkomunikasi dengan Point Service untuk tambah poin secara otomatis</li>
+            <li>Menyajikan statistik kunjungan untuk guide dan pemilik usaha</li>
+          </ul>
+
+          <h3>Konsep Dasar</h3>
+          <ul>
+            <li>Setiap usaha dapat memiliki satu atau lebih QR code aktif secara bersamaan.</li>
+            <li>QR code berisi URL <code>https://maimelali.com/scan/{code}</code> di mana <code>code</code> menggunakan format <code>"mai-" + 12 karakter alphanumeric acak</code>.</li>
+            <li>Guide men-scan QR menggunakan <strong>BarcodeDetector API</strong> (browser native) yang tersedia di halaman <code>/dashboard/guide/scan</code>.</li>
+            <li>Setelah scan berhasil: Visit Service mencatat kunjungan, lalu memanggil Point Service untuk menambah poin ke akun guide.</li>
+          </ul>
+
+          <div class="callout callout-info">
+            <div class="callout-icon">ℹ️</div>
+            <div>
+              <strong>Format Kode QR</strong><br>
+              <code>mai-[12 karakter alphanumeric acak crypto-random]</code><br>
+              Contoh: <code>mai-xK9mP2rTqL8n</code>
+            </div>
+          </div>
+        </section>
+
+        <!-- QR Code Flow -->
+        <section id="qr-flow">
+          <h2>QR Code Flow</h2>
+          <p>Berikut adalah alur lengkap dari pembuatan QR code hingga poin masuk ke akun guide:</p>
+
+          <div class="flow-diagram">
+            <div class="flow-step">
+              <div class="flow-step-num">1</div>
+              <div class="flow-step-body">
+                <div class="flow-step-title">Pemilik Usaha Buat QR</div>
+                <div class="flow-step-desc">Pemilik usaha memanggil <code>POST /qr</code> dengan <code>business_id</code>. Sistem generate kode unik <code>mai-xxxxxxxxxxxxx</code> menggunakan <code>crypto/rand</code> dan render QR PNG sebagai base64.</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+              <div class="flow-step-num">2</div>
+              <div class="flow-step-body">
+                <div class="flow-step-title">Display QR di Usaha</div>
+                <div class="flow-step-desc">QR code ditampilkan di dashboard pemilik usaha. Pemilik mencetak atau menampilkan QR di tempat usaha (meja resepsionis, pintu masuk, dll).</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+              <div class="flow-step-num">3</div>
+              <div class="flow-step-body">
+                <div class="flow-step-title">Guide Scan QR</div>
+                <div class="flow-step-desc">Guide membuka halaman <code>/dashboard/guide/scan</code> dan mengarahkan kamera ke QR code. BarcodeDetector API (300ms interval) decode URL dari QR.</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+              <div class="flow-step-num">4</div>
+              <div class="flow-step-body">
+                <div class="flow-step-title">Validasi Kode</div>
+                <div class="flow-step-desc">Frontend ekstrak kode dari URL lalu memanggil <code>GET /qr/scan/{code}</code> untuk validasi: apakah QR aktif, belum expired, dan guide terdaftar di usaha tersebut.</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+              <div class="flow-step-num">5</div>
+              <div class="flow-step-body">
+                <div class="flow-step-title">Guide Konfirmasi Kunjungan</div>
+                <div class="flow-step-desc">Setelah validasi berhasil, layar menampilkan info usaha dan poin yang akan didapat. Guide menekan tombol "Konfirmasi" yang memanggil <code>POST /visits</code>.</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+              <div class="flow-step-num">6</div>
+              <div class="flow-step-body">
+                <div class="flow-step-title">Visit Service → Point Service</div>
+                <div class="flow-step-desc">Setelah visit berhasil dicatat, Visit Service memanggil <code>POST http://localhost:8002/api/v1/points/earn</code>. Ini bersifat <strong>non-fatal</strong>: jika Point Service down atau error, kunjungan tetap dikembalikan HTTP 201 (error dicatat di log level ERROR).</div>
+              </div>
+            </div>
+            <div class="flow-arrow">↓</div>
+            <div class="flow-step">
+              <div class="flow-step-num">7</div>
+              <div class="flow-step-body">
+                <div class="flow-step-title">Poin Masuk ke Akun Guide</div>
+                <div class="flow-step-desc">Guide melihat konfirmasi poin masuk di layar scan, dan saldo poin terupdate di dashboard guide.</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Fraud Prevention -->
+        <section id="fraud-prevention">
+          <h2>Fraud Prevention</h2>
+          <p>Visit Service menerapkan beberapa lapisan perlindungan untuk mencegah manipulasi poin:</p>
+
+          <h3>Aturan Duplicate Scan</h3>
+          <div class="callout callout-warning">
+            <div class="callout-icon">⚠️</div>
+            <div>
+              <strong>1 scan per guide per QR code per jam (sliding window 1 jam)</strong><br>
+              Seorang guide hanya dapat men-scan QR code yang sama satu kali dalam rentang satu jam terakhir.
+            </div>
+          </div>
+
+          <h3>Implementasi</h3>
+          <p>Pengecekan dilakukan melalui fungsi <code>HasRecentScan(ctx, guideID, qrCodeID, time.Hour)</code> sebelum insert ke tabel <code>visits</code>:</p>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">sql</span></div>
+            <pre><code class="language-sql">SELECT EXISTS(
+  SELECT 1 FROM visits
+  WHERE guide_id = $1
+    AND qr_code_id = $2
+    AND visit_date > NOW() - INTERVAL '1 hour'
+    AND deleted_at IS NULL
+)</code></pre>
+          </div>
+
+          <h3>Error Response saat Duplikat</h3>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">json</span></div>
+            <pre><code class="language-json">{
+  "status": "error",
+  "code": "DUPLICATE_SCAN",
+  "message": "Kamu sudah scan QR ini dalam 1 jam terakhir"
+}</code></pre>
+          </div>
+          <p><strong>HTTP Status:</strong> <span class="badge badge-warning">422 Unprocessable Entity</span></p>
+
+          <h3>Syarat Guide untuk Bisa Scan</h3>
+          <ul>
+            <li>Guide harus terdaftar dan aktif (<code>status = 'active'</code>) di tabel <code>guide_business_links</code> untuk usaha yang di-scan.</li>
+            <li>QR code harus dalam kondisi aktif (<code>is_active = true</code>) dan belum expired.</li>
+            <li>Tidak ada scan duplikat dalam 1 jam terakhir untuk kombinasi guide + QR code yang sama.</li>
+          </ul>
+        </section>
+
+        <!-- Inter-Service Communication -->
+        <section id="inter-service">
+          <h2>Inter-Service Communication</h2>
+          <p>Visit Service berkomunikasi dengan dua service lain secara HTTP:</p>
+
+          <h3>Point Service (Port 8002)</h3>
+          <p>Dipanggil setelah visit berhasil dicatat untuk menambah poin ke akun guide.</p>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">go</span></div>
+            <pre><code class="language-go">// HTTP client dengan timeout 5 detik
+client := &amp;http.Client{Timeout: 5 * time.Second}
+
+// Endpoint yang dipanggil
+POST http://localhost:8002/api/v1/points/earn
+
+// Payload
+{
+  "guide_id":   "uuid",
+  "visit_id":   "uuid",
+  "business_id":"uuid",
+  "points":     100
+}</code></pre>
+          </div>
+
+          <div class="callout callout-info">
+            <div class="callout-icon">ℹ️</div>
+            <div>
+              <strong>Non-Fatal Call</strong><br>
+              Jika Point Service down atau mengembalikan error, visit tetap berhasil dengan HTTP 201. Error dicatat di log level <code>ERROR</code>. Guide mungkin perlu refresh untuk melihat poin.
+            </div>
+          </div>
+
+          <h3>Business Service (Port 8003)</h3>
+          <p>Dipanggil untuk memverifikasi kepemilikan usaha saat pemilik usaha mengakses endpoint QR mereka.</p>
+
+          <h3>Environment Variables</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Variable</th>
+                  <th>Default</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>POINT_SERVICE_URL</code></td>
+                  <td><code>http://localhost:8002</code></td>
+                  <td>Base URL Point Service</td>
+                </tr>
+                <tr>
+                  <td><code>BUSINESS_SERVICE_URL</code></td>
+                  <td><code>http://localhost:8003</code></td>
+                  <td>Base URL Business Service (verifikasi kepemilikan)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Endpoints -->
+        <section id="endpoints">
+          <h2>Endpoints</h2>
+          <p>Visit Service mengekspos 12 endpoint yang dibagi menjadi dua kelompok: <strong>QR Code</strong> dan <strong>Visits</strong>.</p>
+
+          <!-- POST /qr -->
+          <div class="endpoint-card" id="qr-create">
+            <div class="endpoint-header">
+              <span class="method-badge method-post">POST</span>
+              <code class="endpoint-path">/qr</code>
+              <span class="endpoint-desc">Buat QR code baru</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="endpoint-meta">
+                <span class="meta-badge">🔐 Auth: business_owner JWT</span>
+              </div>
+
+              <h4>Request Body</h4>
+              <div class="table-wrapper">
+                <table>
+                  <thead><tr><th>Field</th><th>Tipe</th><th>Wajib</th><th>Keterangan</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>business_id</code></td><td>UUID</td><td>Ya</td><td>ID usaha milik pemilik</td></tr>
+                    <tr><td><code>expires_at</code></td><td>datetime (ISO 8601)</td><td>Tidak</td><td><code>null</code> = tidak pernah expired</td></tr>
+                    <tr><td><code>label</code></td><td>string</td><td>Tidak</td><td>Deskripsi/label QR (misal: "Pintu Utama")</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p>Generate kode unik <code>mai-{12 alphanumeric}</code> menggunakan <code>crypto/rand</code>, lalu render QR code sebagai PNG dalam format base64.</p>
+
+              <h4>Response 201</h4>
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">json</span></div>
+                <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "id": "550e8400-e29b-41d4-a716-446655440000",
+    "business_id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+    "code": "mai-xK9mP2rTqL8n",
+    "qr_image": "data:image/png;base64,iVBOR...",
+    "url": "https://maimelali.com/scan/mai-xK9mP2rTqL8n",
+    "is_active": true,
+    "label": "Pintu Utama",
+    "expires_at": null,
+    "scan_count": 0,
+    "created_at": "2024-01-15T08:00:00Z"
+  }
+}</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET /qr/:business_id -->
+          <div class="endpoint-card" id="qr-list">
+            <div class="endpoint-header">
+              <span class="method-badge method-get">GET</span>
+              <code class="endpoint-path">/qr/:business_id</code>
+              <span class="endpoint-desc">Daftar QR code milik usaha</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="endpoint-meta">
+                <span class="meta-badge">🔐 Auth: business_owner JWT (harus pemilik usaha)</span>
+              </div>
+
+              <h4>Response 200</h4>
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">json</span></div>
+                <pre><code class="language-json">{
+  "status": "success",
+  "data": [
+    {
+      "id": "uuid",
+      "code": "mai-xK9mP2rTqL8n",
+      "label": "Pintu Utama",
+      "is_active": true,
+      "scan_count": 47,
+      "last_scanned_at": "2024-01-15T14:22:00Z",
+      "expires_at": null,
+      "created_at": "2024-01-01T08:00:00Z"
+    }
+  ]
+}</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- PUT /qr/:id -->
+          <div class="endpoint-card" id="qr-update">
+            <div class="endpoint-header">
+              <span class="method-badge method-put">PUT</span>
+              <code class="endpoint-path">/qr/:id</code>
+              <span class="endpoint-desc">Update QR code</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="endpoint-meta">
+                <span class="meta-badge">🔐 Auth: business_owner JWT</span>
+              </div>
+
+              <h4>Request Body</h4>
+              <div class="table-wrapper">
+                <table>
+                  <thead><tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>is_active</code></td><td>bool</td><td>Aktifkan/nonaktifkan QR</td></tr>
+                    <tr><td><code>expires_at</code></td><td>datetime / null</td><td>Tanggal kadaluwarsa baru</td></tr>
+                    <tr><td><code>label</code></td><td>string</td><td>Label/deskripsi QR</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Response 200</h4>
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">json</span></div>
+                <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "id": "uuid",
+    "code": "mai-xK9mP2rTqL8n",
+    "label": "Pintu Samping",
+    "is_active": false,
+    "expires_at": "2024-12-31T23:59:59Z",
+    "updated_at": "2024-01-15T10:00:00Z"
+  }
+}</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- DELETE /qr/:id -->
+          <div class="endpoint-card" id="qr-delete">
+            <div class="endpoint-header">
+              <span class="method-badge method-delete">DELETE</span>
+              <code class="endpoint-path">/qr/:id</code>
+              <span class="endpoint-desc">Hapus QR code (soft delete)</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="endpoint-meta">
+                <span class="meta-badge">🔐 Auth: business_owner JWT</span>
+              </div>
+              <p>Melakukan <strong>soft delete</strong> — mengisi kolom <code>deleted_at</code> dengan timestamp saat ini. QR code yang dihapus tidak dapat di-scan lagi.</p>
+
+              <h4>Response 200</h4>
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">json</span></div>
+                <pre><code class="language-json">{
+  "status": "success",
+  "message": "QR code berhasil dihapus"
+}</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET /qr/scan/:code -->
+          <div class="endpoint-card" id="qr-validate">
+            <div class="endpoint-header">
+              <span class="method-badge method-get">GET</span>
+              <code class="endpoint-path">/qr/scan/:code</code>
+              <span class="endpoint-desc">Validasi QR code sebelum konfirmasi scan</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="endpoint-meta">
+                <span class="meta-badge">🔐 Auth: guide JWT</span>
+              </div>
+              <p>Endpoint ini dipanggil setelah BarcodeDetector berhasil membaca URL dari QR. Tidak ada request body — kode QR ada di path parameter. Digunakan untuk menampilkan info usaha dan poin sebelum guide mengkonfirmasi kunjungan.</p>
+
+              <h4>Response 200 — QR Valid</h4>
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">json</span></div>
+                <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "valid": true,
+    "business": {
+      "id": "7c9e6679-7425-40de-944b-e07fc1f90ae7",
+      "name": "Spa Dewata Bali",
+      "category": "spa",
+      "address": "Jl. Sunset Road No. 88, Kuta"
+    },
+    "points_per_visit": 100,
+    "qr_code_id": "550e8400-e29b-41d4-a716-446655440000"
+  }
+}</code></pre>
+              </div>
+
+              <h4>Error Responses</h4>
+              <div class="table-wrapper">
+                <table>
+                  <thead><tr><th>HTTP</th><th>Code</th><th>Kondisi</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="badge badge-error">404</span></td><td>—</td><td>QR code dengan kode tersebut tidak ditemukan</td></tr>
+                    <tr><td><span class="badge badge-warning">422</span></td><td><code>QR_INACTIVE</code></td><td>QR code dinonaktifkan oleh pemilik usaha</td></tr>
+                    <tr><td><span class="badge badge-warning">422</span></td><td><code>QR_EXPIRED</code></td><td>QR code sudah melewati tanggal kadaluwarsa</td></tr>
+                    <tr><td><span class="badge badge-warning">422</span></td><td><code>GUIDE_NOT_REGISTERED</code></td><td>Guide belum bergabung dengan usaha ini</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- POST /visits -->
+          <div class="endpoint-card" id="visit-create">
+            <div class="endpoint-header">
+              <span class="method-badge method-post">POST</span>
+              <code class="endpoint-path">/visits</code>
+              <span class="endpoint-desc">Catat kunjungan baru</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="endpoint-meta">
+                <span class="meta-badge">🔐 Auth: guide JWT</span>
+              </div>
+
+              <h4>Request Body</h4>
+              <div class="table-wrapper">
+                <table>
+                  <thead><tr><th>Field</th><th>Tipe</th><th>Wajib</th><th>Keterangan</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>qr_code</code></td><td>string</td><td>Ya</td><td>Kode QR (format: <code>mai-xxx...</code>)</td></tr>
+                    <tr><td><code>offer_id</code></td><td>UUID</td><td>Tidak</td><td>ID penawaran terkait (opsional)</td></tr>
+                    <tr><td><code>notes</code></td><td>string</td><td>Tidak</td><td>Catatan tambahan dari guide</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Validasi yang Dilakukan</h4>
+              <ol>
+                <li>Lookup QR code dari database — pastikan aktif dan belum expired</li>
+                <li>Cek <code>guide_business_links</code> — guide harus aktif di usaha tersebut</li>
+                <li>Cek duplikat scan: <code>HasRecentScan(ctx, guideID, qrCodeID, time.Hour)</code></li>
+                <li>Insert ke tabel <code>visits</code></li>
+                <li>Panggil Point Service (non-fatal)</li>
+              </ol>
+
+              <h4>Response 201</h4>
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">json</span></div>
+                <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "visit_id": "a3bb189e-8bf9-3888-9912-ace4e6543002",
+    "business_name": "Spa Dewata Bali",
+    "points_earned": 100,
+    "visit_date": "2024-01-15T09:30:00Z",
+    "total_visits_this_business": 5,
+    "status": "confirmed"
+  }
+}</code></pre>
+              </div>
+
+              <h4>Error Responses</h4>
+              <div class="table-wrapper">
+                <table>
+                  <thead><tr><th>HTTP</th><th>Code</th><th>Pesan</th></tr></thead>
+                  <tbody>
+                    <tr><td><span class="badge badge-warning">422</span></td><td><code>DUPLICATE_SCAN</code></td><td>Kamu sudah scan QR ini dalam 1 jam terakhir</td></tr>
+                    <tr><td><span class="badge badge-warning">422</span></td><td><code>GUIDE_NOT_REGISTERED</code></td><td>Guide belum bergabung dengan usaha ini</td></tr>
+                    <tr><td><span class="badge badge-warning">422</span></td><td><code>QR_INACTIVE</code></td><td>QR code tidak aktif</td></tr>
+                    <tr><td><span class="badge badge-warning">422</span></td><td><code>QR_EXPIRED</code></td><td>QR code sudah kadaluwarsa</td></tr>
+                    <tr><td><span class="badge badge-error">404</span></td><td>—</td><td>QR code tidak ditemukan</td></tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET /visits/guide -->
+          <div class="endpoint-card" id="visit-guide">
+            <div class="endpoint-header">
+              <span class="method-badge method-get">GET</span>
+              <code class="endpoint-path">/visits/guide</code>
+              <span class="endpoint-desc">Riwayat kunjungan guide + statistik</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="endpoint-meta">
+                <span class="meta-badge">🔐 Auth: guide JWT</span>
+              </div>
+
+              <h4>Query Parameters</h4>
+              <div class="table-wrapper">
+                <table>
+                  <thead><tr><th>Parameter</th><th>Default</th><th>Keterangan</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>page</code></td><td>1</td><td>Nomor halaman</td></tr>
+                    <tr><td><code>per_page</code></td><td>20</td><td>Jumlah item per halaman (maks 100)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Response 200</h4>
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">json</span></div>
+                <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "stats": {
+      "total_visits": 42,
+      "visits_this_month": 8,
+      "unique_businesses": 5,
+      "top_businesses": [
+        {
+          "business_id": "uuid",
+          "business_name": "Spa Dewata Bali",
+          "visit_count": 18
+        },
+        {
+          "business_id": "uuid",
+          "business_name": "Warung Makan Sari Rasa",
+          "visit_count": 12
+        }
+      ]
+    },
+    "visits": [
+      {
+        "id": "uuid",
+        "business_name": "Spa Dewata Bali",
+        "business_category": "spa",
+        "points_earned": 100,
+        "visit_date": "2024-01-15T09:30:00Z",
+        "status": "confirmed"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "per_page": 20,
+      "total": 42,
+      "total_pages": 3
+    }
+  }
+}</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET /visits/business/:business_id -->
+          <div class="endpoint-card" id="visit-biz">
+            <div class="endpoint-header">
+              <span class="method-badge method-get">GET</span>
+              <code class="endpoint-path">/visits/business/:business_id</code>
+              <span class="endpoint-desc">Statistik kunjungan per usaha</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="endpoint-meta">
+                <span class="meta-badge">🔐 Auth: business_owner JWT</span>
+              </div>
+
+              <h4>Response 200</h4>
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">json</span></div>
+                <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "stats": {
+      "total_visits": 234,
+      "visits_this_month": 45,
+      "unique_guides": 12,
+      "top_guides": [
+        {
+          "guide_id": "uuid",
+          "guide_name": "Budi Santoso",
+          "visit_count": 23
+        },
+        {
+          "guide_id": "uuid",
+          "guide_name": "Dewi Rahayu",
+          "visit_count": 17
+        }
+      ]
+    },
+    "recent_visits": [
+      {
+        "id": "uuid",
+        "guide_name": "Budi Santoso",
+        "visit_date": "2024-01-15T09:30:00Z",
+        "points_given": 100,
+        "status": "confirmed"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "per_page": 20,
+      "total": 234,
+      "total_pages": 12
+    }
+  }
+}</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET /visits/:id -->
+          <div class="endpoint-card" id="visit-detail">
+            <div class="endpoint-header">
+              <span class="method-badge method-get">GET</span>
+              <code class="endpoint-path">/visits/:id</code>
+              <span class="endpoint-desc">Detail satu kunjungan</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="endpoint-meta">
+                <span class="meta-badge">🔐 Auth: guide JWT atau business_owner JWT</span>
+              </div>
+              <p>Mengembalikan detail lengkap satu kunjungan berdasarkan ID. Guide hanya bisa mengakses kunjungan miliknya sendiri. Pemilik usaha hanya bisa mengakses kunjungan di usaha miliknya.</p>
+
+              <h4>Response 200</h4>
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">json</span></div>
+                <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "id": "a3bb189e-8bf9-3888-9912-ace4e6543002",
+    "guide_id": "uuid",
+    "guide_name": "Budi Santoso",
+    "business_id": "uuid",
+    "business_name": "Spa Dewata Bali",
+    "qr_code_id": "uuid",
+    "points_earned": 100,
+    "visit_date": "2024-01-15T09:30:00Z",
+    "notes": null,
+    "status": "confirmed",
+    "created_at": "2024-01-15T09:30:05Z"
+  }
+}</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET /visits/guide/export -->
+          <div class="endpoint-card" id="visit-export">
+            <div class="endpoint-header">
+              <span class="method-badge method-get">GET</span>
+              <code class="endpoint-path">/visits/guide/export</code>
+              <span class="endpoint-desc">Export riwayat kunjungan guide ke CSV</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="endpoint-meta">
+                <span class="meta-badge">🔐 Auth: guide JWT</span>
+              </div>
+
+              <h4>Query Parameters</h4>
+              <div class="table-wrapper">
+                <table>
+                  <thead><tr><th>Parameter</th><th>Keterangan</th></tr></thead>
+                  <tbody>
+                    <tr><td><code>from</code></td><td>Tanggal mulai (ISO 8601, opsional)</td></tr>
+                    <tr><td><code>to</code></td><td>Tanggal akhir (ISO 8601, opsional)</td></tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p><strong>Response:</strong> File CSV dengan header <code>Content-Disposition: attachment; filename="kunjungan-{date}.csv"</code></p>
+              <p>Kolom CSV: <code>Tanggal, Nama Usaha, Kategori, Poin Didapat, Status</code></p>
+            </div>
+          </div>
+
+          <!-- GET /qr/:id/stats -->
+          <div class="endpoint-card" id="qr-stats">
+            <div class="endpoint-header">
+              <span class="method-badge method-get">GET</span>
+              <code class="endpoint-path">/qr/:id/stats</code>
+              <span class="endpoint-desc">Statistik per QR code</span>
+            </div>
+            <div class="endpoint-body">
+              <div class="endpoint-meta">
+                <span class="meta-badge">🔐 Auth: business_owner JWT</span>
+              </div>
+
+              <h4>Response 200</h4>
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">json</span></div>
+                <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "qr_code_id": "uuid",
+    "code": "mai-xK9mP2rTqL8n",
+    "label": "Pintu Utama",
+    "total_scans": 47,
+    "scans_this_month": 12,
+    "unique_guides": 8,
+    "last_scanned_at": "2024-01-15T14:22:00Z",
+    "daily_scans": [
+      {"date": "2024-01-15", "count": 3},
+      {"date": "2024-01-14", "count": 5}
+    ]
+  }
+}</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET /health -->
+          <div class="endpoint-card" id="health">
+            <div class="endpoint-header">
+              <span class="method-badge method-get">GET</span>
+              <code class="endpoint-path">/health</code>
+              <span class="endpoint-desc">Health check service</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Digunakan oleh load balancer dan monitoring untuk mengecek status service dan koneksi ke dependensi.</p>
+
+              <h4>Response 200</h4>
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">json</span></div>
+                <pre><code class="language-json">{
+  "status": "ok",
+  "service": "visit-service",
+  "point_service": "connected"
+}</code></pre>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Page Footer Navigation -->
+        <div class="page-nav">
+          <a href="business.html" class="page-nav-link page-nav-prev">
+            <span class="page-nav-dir">← Sebelumnya</span>
+            <span class="page-nav-title">Business Service</span>
+          </a>
+          <a href="../frontend/overview.html" class="page-nav-link page-nav-next">
+            <span class="page-nav-dir">Berikutnya →</span>
+            <span class="page-nav-title">Frontend Overview</span>
+          </a>
+        </div>
+
+      </div>
+    </main>
+    <aside class="right-sidebar" id="rightSidebar">
+      <div class="right-sidebar-title">On this page</div>
+      <nav class="right-sidebar-nav" id="rightSidebarNav"></nav>
+    </aside>
+  </div>
+  <div class="chat-widget" id="chatWidget">
+    <button class="chat-fab" id="chatFab">💬</button>
+    <div class="chat-panel" id="chatPanel">
+      <div class="chat-header">
+        <div class="chat-header-icon">🤖</div>
+        <div><div class="chat-header-title">Docs Assistant</div><div class="chat-header-sub">OpenRouter AI</div></div>
+        <div class="chat-header-actions">
+          <button class="chat-btn-sm" id="chatClear">🗑</button>
+          <button class="chat-btn-sm" id="chatClose">✕</button>
+        </div>
+      </div>
+      <div class="chat-api-key-prompt" style="display:none;flex-direction:column;gap:12px;padding:20px;">
+        <p>Masukkan Gemini API Key.<br><a href="https://aistudio.google.com/app/apikey" target="_blank">Dapatkan gratis →</a></p>
+        <input type="password" class="chat-api-input" id="apiKeyInput" placeholder="AIza...">
+        <button class="chat-save-key-btn" id="saveApiKey">Simpan &amp; Aktifkan</button>
+      </div>
+      <div class="chat-main-ui" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="quick-actions" id="quickActions">
+          <button class="quick-action-btn" data-prompt="Bagaimana alur scan QR?">Alur scan QR?</button>
+          <button class="quick-action-btn" data-prompt="Cara generate QR code baru?">Generate QR baru?</button>
+          <button class="quick-action-btn" data-prompt="Apa yang terjadi kalau scan duplikat?">Scan duplikat?</button>
+          <button class="quick-action-btn" data-prompt="Bagaimana visit service panggil point service?">Panggil Point Service?</button>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" class="chat-text-input" id="chatInput" placeholder="Tanya tentang MaiMelali...">
+          <button class="chat-send-btn" id="chatSend">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

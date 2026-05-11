@@ -1,0 +1,1125 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-context" content="Point Service API Documentation — Port 8002">
+  <title>Point Service — MaiMelali Docs</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+  <nav class="navbar">
+    <button class="icon-btn sidebar-toggle" id="sidebarToggle">☰</button>
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-mark">M</div>
+      <div><div>MaiMelali</div><div class="brand-sub">Documentation</div></div>
+    </a>
+    <div class="navbar-search">
+      <button class="search-trigger" id="searchTrigger">
+        <span class="search-icon">🔍</span>
+        <span>Cari dokumentasi...</span>
+        <span class="search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
+      </button>
+    </div>
+    <div class="navbar-actions">
+      <button class="icon-btn" id="themeToggle" title="Toggle theme">🌙</button>
+    </div>
+  </nav>
+
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-modal">
+      <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Cari endpoint, halaman, tabel...">
+      </div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigasi</span><span><kbd>↵</kbd> buka</span><span><kbd>Esc</kbd> tutup</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><nav class="sidebar-nav" id="sidebarNav"></nav></aside>
+
+    <main class="content">
+      <div class="content-inner">
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+          <a href="../index.html">Home</a>
+          <span class="breadcrumb-sep">›</span>
+          <a href="#">API Reference</a>
+          <span class="breadcrumb-sep">›</span>
+          <span>Point Service</span>
+        </div>
+
+        <h1 class="page-title">⭐ Point Service</h1>
+        <p class="page-subtitle">Manajemen poin, transaksi, aturan reward, dan redemption. Base URL: <code>http://localhost:8002/api/v1</code></p>
+
+        <!-- ── Overview ──────────────────────────────────────────── -->
+        <h2 class="section-title" id="overview">Overview</h2>
+
+        <div class="base-url-box">
+          <span class="base-url-label">Base URL</span>
+          <span class="base-url-value">http://localhost:8002/api/v1</span>
+        </div>
+
+        <p>Point Service mengelola seluruh lifecycle poin guide dalam ekosistem MaiMelali — dari perolehan poin saat scan QR, hingga penukaran poin menjadi reward dari usaha pariwisata.</p>
+
+        <div class="card-grid" style="grid-template-columns: repeat(auto-fill, minmax(180px, 1fr)); margin-bottom: 24px;">
+          <div class="service-card">
+            <div class="service-card-header">
+              <div class="service-icon" style="background: var(--accent-light); color: var(--accent);">💰</div>
+              <div>
+                <div class="service-name">Balance</div>
+                <div class="service-port">Saldo poin real-time</div>
+              </div>
+            </div>
+            <p style="font-size:12.5px; color: var(--text-muted); margin:0;">Total & per-usaha, dihitung dinamis dari transaksi</p>
+          </div>
+          <div class="service-card">
+            <div class="service-card-header">
+              <div class="service-icon" style="background: var(--success-light); color: var(--success-text);">📋</div>
+              <div>
+                <div class="service-name">Transaksi</div>
+                <div class="service-port">Riwayat earn/redeem</div>
+              </div>
+            </div>
+            <p style="font-size:12.5px; color: var(--text-muted); margin:0;">Log lengkap dengan paginasi dan filter</p>
+          </div>
+          <div class="service-card">
+            <div class="service-card-header">
+              <div class="service-icon" style="background: var(--amber-light); color: var(--amber-text);">⚙️</div>
+              <div>
+                <div class="service-name">Rules</div>
+                <div class="service-port">Aturan poin per-usaha</div>
+              </div>
+            </div>
+            <p style="font-size:12.5px; color: var(--text-muted); margin:0;">Konfigurasi oleh business_owner</p>
+          </div>
+          <div class="service-card">
+            <div class="service-card-header">
+              <div class="service-icon" style="background: var(--blue-light); color: var(--blue-text);">🎁</div>
+              <div>
+                <div class="service-name">Redemption</div>
+                <div class="service-port">Penukaran reward</div>
+              </div>
+            </div>
+            <p style="font-size:12.5px; color: var(--text-muted); margin:0;">Approve/reject oleh pemilik usaha</p>
+          </div>
+        </div>
+
+        <ul>
+          <li>Guide earn poin setiap scan QR kunjungan ke usaha yang terdaftar</li>
+          <li>Jumlah poin ditentukan oleh <code>point_rules</code> yang dibuat oleh <code>business_owner</code></li>
+          <li>Default: <strong>100 poin per kunjungan</strong> (bisa dikonfigurasi: 10–1000 poin)</li>
+          <li>Minimum kunjungan untuk redeem bisa dikonfigurasi (default: 1)</li>
+          <li>Balance dihitung dari <code>SUM(transactions WHERE type=earn) - SUM(transactions WHERE type=redeem AND status=approved)</code></li>
+        </ul>
+
+        <!-- ── Business Rules ──────────────────────────────────────── -->
+        <h2 class="section-title" id="business-rules">Business Rules</h2>
+
+        <p>Alur lengkap dari scan QR sampai poin masuk ke akun guide:</p>
+
+        <div class="arch-diagram">
+          <div class="arch-row">
+            <div class="arch-box client">
+              <div class="arch-label">📱 Guide App</div>
+              <div class="arch-sub">scan QR code</div>
+            </div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-box visit-svc">
+              <div class="arch-label">Visit Service</div>
+              <div class="arch-sub">:8004 — validasi QR</div>
+            </div>
+            <div class="arch-arrow">→</div>
+            <div class="arch-box point-svc">
+              <div class="arch-label">POST /points/earn</div>
+              <div class="arch-sub">:8002 — internal call</div>
+            </div>
+          </div>
+          <div class="arch-arrow-down">↓</div>
+          <div class="arch-row">
+            <div class="arch-box database">
+              <div class="arch-label">PostgreSQL</div>
+              <div class="arch-sub">insert point_transactions</div>
+            </div>
+            <div class="arch-arrow">←</div>
+            <div class="arch-box point-svc">
+              <div class="arch-label">Point Service</div>
+              <div class="arch-sub">hitung balance baru</div>
+            </div>
+            <div class="arch-arrow">←</div>
+            <div class="arch-box visit-svc">
+              <div class="arch-label">Response 201</div>
+              <div class="arch-sub">new_balance: 1350</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-warning">
+          <span class="alert-icon">⚠️</span>
+          <div><strong>Race Condition Prevention:</strong> Point Service menggunakan PostgreSQL advisory lock atau transaksi serializable untuk mencegah double-earn pada scan bersamaan. Setiap <code>visit_id</code> bersifat unik — request duplikat akan ditolak dengan error 409.</div>
+        </div>
+
+        <h3 class="subsection-title">Formula Kalkulasi Balance</h3>
+
+        <div class="card" style="text-align:center; font-family: var(--font-mono); font-size: 15px; letter-spacing: 0.03em;">
+          <div style="color: var(--text-muted); font-size: 11px; text-transform: uppercase; letter-spacing: 0.08em; margin-bottom: 8px;">FORMULA</div>
+          <strong style="color: var(--accent);">Balance</strong>
+          <span style="color: var(--text-secondary);"> = Σ(earn transactions) − Σ(approved redeem transactions)</span>
+        </div>
+
+        <h3 class="subsection-title">Tabel Konfigurasi Rules</h3>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Field</th>
+                <th>Tipe</th>
+                <th>Rentang</th>
+                <th>Default</th>
+                <th>Keterangan</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>points_per_visit</td>
+                <td>integer</td>
+                <td>10 – 1000</td>
+                <td>100</td>
+                <td>Poin yang diberikan untuk setiap kunjungan via scan QR</td>
+              </tr>
+              <tr>
+                <td>min_visits_for_redeem</td>
+                <td>integer</td>
+                <td>1 – 50</td>
+                <td>1</td>
+                <td>Minimum total kunjungan sebelum guide boleh redeem reward</td>
+              </tr>
+              <tr>
+                <td>points_expiry_days</td>
+                <td>integer | null</td>
+                <td>1 – 3650</td>
+                <td>null</td>
+                <td>Null berarti poin tidak expired. Jika diset, poin dihitung dari tanggal earn</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ── Endpoints ──────────────────────────────────────────── -->
+        <h2 class="section-title" id="endpoints">Endpoints</h2>
+
+        <p>Semua endpoint menggunakan prefix <code>/api/v1</code>. JWT dikirim via header <code>Authorization: Bearer &lt;token&gt;</code>.</p>
+
+        <!-- 1. GET /points/balance -->
+        <div class="endpoint-card" id="balance">
+          <div class="endpoint-header">
+            <span class="badge badge-get">GET</span>
+            <span class="endpoint-path">/points/balance</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-auth">🔐 JWT required</span>
+              <span class="badge badge-guide">guide</span>
+            </div>
+            <span class="endpoint-desc">Ambil total saldo poin di semua usaha</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Mengembalikan total saldo poin guide yang sedang login, dikalkulasi dari seluruh usaha yang pernah dikunjungi. Tidak memerlukan parameter apapun — identitas guide diambil dari JWT.</p>
+
+            <h3 class="subsection-title">Response 200</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "total_balance": 1250,
+    "currency": "points",
+    "guide_id": "7f3a9c21-4e8b-4d2f-b6a1-1c0e3f8d5a47"
+  }
+}</code></pre>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-balance"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-balance">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl -X GET http://localhost:8002/api/v1/points/balance \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 2. GET /points/balance/:business_id -->
+        <div class="endpoint-card" id="balance-biz">
+          <div class="endpoint-header">
+            <span class="badge badge-get">GET</span>
+            <span class="endpoint-path">/points/balance/:business_id</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-auth">🔐 JWT required</span>
+              <span class="badge badge-guide">guide</span>
+            </div>
+            <span class="endpoint-desc">Saldo poin di satu usaha tertentu</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Mengembalikan saldo poin guide khusus untuk satu usaha berdasarkan <code>business_id</code>. Berguna untuk menampilkan progress redeem di halaman detail usaha.</p>
+
+            <h3 class="subsection-title">Path Parameters</h3>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Parameter</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>business_id</td><td>UUID</td><td>ID usaha yang ingin dicek saldonya <span class="required-badge">required</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="subsection-title">Response 200</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "balance": 350,
+    "business_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890",
+    "business_name": "Spa Dewata Bali",
+    "guide_id": "7f3a9c21-4e8b-4d2f-b6a1-1c0e3f8d5a47"
+  }
+}</code></pre>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-balance-biz"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-balance-biz">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl -X GET http://localhost:8002/api/v1/points/balance/a1b2c3d4-5e6f-7890-abcd-ef1234567890 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 3. GET /points/transactions -->
+        <div class="endpoint-card" id="transactions">
+          <div class="endpoint-header">
+            <span class="badge badge-get">GET</span>
+            <span class="endpoint-path">/points/transactions</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-auth">🔐 JWT required</span>
+              <span class="badge badge-guide">guide</span>
+            </div>
+            <span class="endpoint-desc">Riwayat semua transaksi poin</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Mengembalikan daftar paginated semua transaksi poin guide (earn dan redeem) dari seluruh usaha. Mendukung filter by type dan business_id.</p>
+
+            <h3 class="subsection-title">Query Parameters</h3>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Parameter</th><th>Tipe</th><th>Default</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>page</td><td>integer</td><td>1</td><td>Nomor halaman</td></tr>
+                  <tr><td>per_page</td><td>integer</td><td>20</td><td>Jumlah per halaman, maksimal 100</td></tr>
+                  <tr><td>type</td><td>string</td><td>—</td><td>Filter: <code>earn</code> atau <code>redeem</code></td></tr>
+                  <tr><td>business_id</td><td>UUID</td><td>—</td><td>Filter berdasarkan usaha tertentu</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="subsection-title">Response 200</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "items": [
+      {
+        "id": "c9d8e7f6-a5b4-4321-8765-fedcba987654",
+        "type": "earn",
+        "amount": 100,
+        "description": "Kunjungan ke Spa Dewata Bali — scan QR #3",
+        "business_name": "Spa Dewata Bali",
+        "business_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890",
+        "created_at": "2026-05-10T14:32:00Z"
+      },
+      {
+        "id": "b8c7d6e5-9f4a-3210-7654-edcba9876543",
+        "type": "redeem",
+        "amount": 500,
+        "description": "Redeem: Diskon 50% Spa Treatment",
+        "business_name": "Spa Dewata Bali",
+        "business_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890",
+        "created_at": "2026-05-08T09:15:00Z"
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "per_page": 20,
+      "total": 47,
+      "total_pages": 3
+    }
+  }
+}</code></pre>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-transactions"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-transactions">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl -X GET "http://localhost:8002/api/v1/points/transactions?type=earn&page=1&per_page=20" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 4. GET /points/transactions/:business_id -->
+        <div class="endpoint-card" id="transactions-biz">
+          <div class="endpoint-header">
+            <span class="badge badge-get">GET</span>
+            <span class="endpoint-path">/points/transactions/:business_id</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-auth">🔐 JWT required</span>
+              <span class="badge badge-guide">guide</span>
+            </div>
+            <span class="endpoint-desc">Riwayat transaksi di satu usaha</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Versi shortcut dari <code>GET /points/transactions?business_id=:id</code>. Mengembalikan semua transaksi guide hanya untuk usaha yang ditentukan. Mendukung query param <code>page</code>, <code>per_page</code>, dan <code>type</code>.</p>
+
+            <h3 class="subsection-title">Path Parameters</h3>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Parameter</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>business_id</td><td>UUID</td><td>ID usaha yang ingin dilihat riwayat transaksinya <span class="required-badge">required</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="subsection-title">Response 200</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "business_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890",
+    "business_name": "Spa Dewata Bali",
+    "items": [
+      {
+        "id": "c9d8e7f6-a5b4-4321-8765-fedcba987654",
+        "type": "earn",
+        "amount": 100,
+        "description": "Kunjungan ke Spa Dewata Bali — scan QR #3",
+        "created_at": "2026-05-10T14:32:00Z"
+      }
+    ],
+    "pagination": { "page": 1, "per_page": 20, "total": 8, "total_pages": 1 }
+  }
+}</code></pre>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-transactions-biz"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-transactions-biz">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl -X GET "http://localhost:8002/api/v1/points/transactions/a1b2c3d4-5e6f-7890-abcd-ef1234567890?page=1" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 5. POST /points/earn -->
+        <div class="endpoint-card" id="earn">
+          <div class="endpoint-header">
+            <span class="badge badge-post">POST</span>
+            <span class="endpoint-path">/points/earn</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-auth">🔐 Internal JWT</span>
+              <span class="badge badge-owner">visit-service</span>
+            </div>
+            <span class="endpoint-desc">Tambah poin dari kunjungan (internal)</span>
+          </div>
+          <div class="endpoint-body">
+            <div class="alert alert-info">
+              <span class="alert-icon">ℹ️</span>
+              <div><strong>Internal Endpoint:</strong> Endpoint ini dipanggil oleh Visit Service setelah scan QR berhasil divalidasi. Bukan untuk dipanggil langsung dari frontend. Bearer token-nya adalah service JWT, bukan JWT guide.</div>
+            </div>
+
+            <p>Mencatat transaksi earn poin untuk satu kunjungan. Menggunakan <code>visit_id</code> sebagai idempotency key — request duplikat dengan <code>visit_id</code> yang sama akan mengembalikan error 409.</p>
+
+            <h3 class="subsection-title">Request Body</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "guide_id": "7f3a9c21-4e8b-4d2f-b6a1-1c0e3f8d5a47",
+  "business_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890",
+  "visit_id": "e5f6a7b8-c9d0-1234-5678-90abcdef1234",
+  "amount": 100,
+  "description": "Kunjungan ke Spa Dewata Bali via scan QR"
+}</code></pre>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>guide_id</td><td>UUID</td><td>ID guide yang melakukan kunjungan <span class="required-badge">required</span></td></tr>
+                  <tr><td>business_id</td><td>UUID</td><td>ID usaha yang dikunjungi <span class="required-badge">required</span></td></tr>
+                  <tr><td>visit_id</td><td>UUID</td><td>ID unik kunjungan (idempotency key) <span class="required-badge">required</span></td></tr>
+                  <tr><td>amount</td><td>integer</td><td>Jumlah poin yang diberikan (sesuai point_rules) <span class="required-badge">required</span></td></tr>
+                  <tr><td>description</td><td>string</td><td>Keterangan transaksi untuk riwayat <span class="optional-badge">optional</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="subsection-title">Response 201</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "transaction_id": "c9d8e7f6-a5b4-4321-8765-fedcba987654",
+    "new_balance": 1350,
+    "amount": 100,
+    "guide_id": "7f3a9c21-4e8b-4d2f-b6a1-1c0e3f8d5a47"
+  }
+}</code></pre>
+            </div>
+
+            <h3 class="subsection-title">Error Responses</h3>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Status</th><th>Code</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>404</td><td>guide_not_found</td><td>Guide dengan guide_id tidak ditemukan</td></tr>
+                  <tr><td>422</td><td>invalid_amount</td><td>Amount tidak dalam rentang 1–10000 atau bernilai 0</td></tr>
+                  <tr><td>409</td><td>duplicate_visit</td><td>visit_id sudah digunakan sebelumnya (double-earn prevention)</td></tr>
+                </tbody>
+              </table>
+            </div>
+          </div>
+        </div>
+
+        <!-- 6. GET /points/rules/:business_id -->
+        <div class="endpoint-card" id="rules-get">
+          <div class="endpoint-header">
+            <span class="badge badge-get">GET</span>
+            <span class="endpoint-path">/points/rules/:business_id</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-public">public</span>
+            </div>
+            <span class="endpoint-desc">Lihat aturan poin sebuah usaha</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Mengembalikan konfigurasi aturan poin untuk usaha tertentu. Endpoint ini publik — tidak memerlukan autentikasi, sehingga guide bisa melihat berapa poin yang akan mereka dapat sebelum bergabung ke usaha.</p>
+
+            <h3 class="subsection-title">Path Parameters</h3>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Parameter</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>business_id</td><td>UUID</td><td>ID usaha yang ingin dilihat aturan poinnya <span class="required-badge">required</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="subsection-title">Response 200</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "id": "d4e5f6a7-b8c9-0123-4567-89abcdef0123",
+    "business_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890",
+    "business_name": "Spa Dewata Bali",
+    "points_per_visit": 100,
+    "min_visits_for_redeem": 3,
+    "points_expiry_days": null,
+    "is_active": true,
+    "created_at": "2026-04-01T08:00:00Z",
+    "updated_at": "2026-05-01T10:30:00Z"
+  }
+}</code></pre>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-rules-get"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-rules-get">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl -X GET http://localhost:8002/api/v1/points/rules/a1b2c3d4-5e6f-7890-abcd-ef1234567890</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 7. POST /points/rules -->
+        <div class="endpoint-card" id="rules-create">
+          <div class="endpoint-header">
+            <span class="badge badge-post">POST</span>
+            <span class="endpoint-path">/points/rules</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-auth">🔐 JWT required</span>
+              <span class="badge badge-owner">business_owner</span>
+            </div>
+            <span class="endpoint-desc">Buat aturan poin baru untuk usaha</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Business owner membuat konfigurasi aturan poin untuk salah satu usahanya. Setiap usaha hanya boleh memiliki satu set aturan poin aktif. Jika usaha sudah memiliki rules, gunakan endpoint <a href="#rules-update">PUT /points/rules/:id</a>.</p>
+
+            <h3 class="subsection-title">Request Body</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "business_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890",
+  "points_per_visit": 150,
+  "min_visits_for_redeem": 5,
+  "points_expiry_days": 365
+}</code></pre>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Field</th><th>Tipe</th><th>Rentang</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>business_id</td><td>UUID</td><td>—</td><td>Harus dimiliki oleh caller <span class="required-badge">required</span></td></tr>
+                  <tr><td>points_per_visit</td><td>integer</td><td>10–1000</td><td>Poin per kunjungan <span class="required-badge">required</span></td></tr>
+                  <tr><td>min_visits_for_redeem</td><td>integer</td><td>1–50</td><td>Minimal kunjungan sebelum redeem <span class="optional-badge">optional</span></td></tr>
+                  <tr><td>points_expiry_days</td><td>integer|null</td><td>1–3650</td><td>Null = tidak expired <span class="optional-badge">optional</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="subsection-title">Response 201</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "id": "d4e5f6a7-b8c9-0123-4567-89abcdef0123",
+    "business_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890",
+    "points_per_visit": 150,
+    "min_visits_for_redeem": 5,
+    "points_expiry_days": 365,
+    "is_active": true,
+    "created_at": "2026-05-11T09:00:00Z"
+  }
+}</code></pre>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-rules-create"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-rules-create">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl -X POST http://localhost:8002/api/v1/points/rules \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "business_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890",
+    "points_per_visit": 150,
+    "min_visits_for_redeem": 5,
+    "points_expiry_days": 365
+  }'</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 8. PUT /points/rules/:id -->
+        <div class="endpoint-card" id="rules-update">
+          <div class="endpoint-header">
+            <span class="badge badge-put">PUT</span>
+            <span class="endpoint-path">/points/rules/:id</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-auth">🔐 JWT required</span>
+              <span class="badge badge-owner">business_owner</span>
+            </div>
+            <span class="endpoint-desc">Update aturan poin yang sudah ada</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Business owner mengupdate konfigurasi aturan poin yang sudah ada. Caller harus memiliki usaha yang terkait dengan rules ini. Semua field bersifat opsional — hanya field yang disertakan yang akan diperbarui.</p>
+
+            <h3 class="subsection-title">Path Parameters</h3>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Parameter</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>id</td><td>UUID</td><td>ID dari point_rules yang ingin diupdate <span class="required-badge">required</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="subsection-title">Request Body (semua optional)</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "points_per_visit": 200,
+  "min_visits_for_redeem": 10,
+  "points_expiry_days": null
+}</code></pre>
+            </div>
+
+            <h3 class="subsection-title">Response 200</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "id": "d4e5f6a7-b8c9-0123-4567-89abcdef0123",
+    "business_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890",
+    "points_per_visit": 200,
+    "min_visits_for_redeem": 10,
+    "points_expiry_days": null,
+    "is_active": true,
+    "updated_at": "2026-05-11T11:45:00Z"
+  }
+}</code></pre>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-rules-update"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-rules-update">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl -X PUT http://localhost:8002/api/v1/points/rules/d4e5f6a7-b8c9-0123-4567-89abcdef0123 \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{"points_per_visit": 200, "min_visits_for_redeem": 10}'</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 9. POST /points/redeem -->
+        <div class="endpoint-card" id="redeem">
+          <div class="endpoint-header">
+            <span class="badge badge-post">POST</span>
+            <span class="endpoint-path">/points/redeem</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-auth">🔐 JWT required</span>
+              <span class="badge badge-guide">guide</span>
+            </div>
+            <span class="endpoint-desc">Request penukaran poin menjadi reward</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Guide mengajukan permintaan penukaran poin untuk reward tertentu dari sebuah usaha. Service akan memvalidasi kecukupan poin dan pemenuhan syarat minimum kunjungan sebelum membuat redemption dengan status <code>pending</code>.</p>
+
+            <div class="alert alert-warning">
+              <span class="alert-icon">⚠️</span>
+              <div>Poin <strong>belum dipotong</strong> saat request dibuat. Poin baru dipotong ketika business_owner melakukan approve. Jika ditolak, poin tetap utuh.</div>
+            </div>
+
+            <h3 class="subsection-title">Request Body</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "business_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890",
+  "reward_id": "f7e8d9c0-b1a2-3456-7890-abcdef123456",
+  "notes": "Tolong disiapkan untuk kunjungan Sabtu pagi"
+}</code></pre>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>business_id</td><td>UUID</td><td>Usaha tempat reward berada <span class="required-badge">required</span></td></tr>
+                  <tr><td>reward_id</td><td>UUID</td><td>Reward yang ingin ditukar <span class="required-badge">required</span></td></tr>
+                  <tr><td>notes</td><td>string</td><td>Catatan untuk business owner <span class="optional-badge">optional</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="subsection-title">Response 201</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "redemption_id": "a2b3c4d5-e6f7-8901-2345-67890abcdef1",
+    "status": "pending",
+    "points_required": 500,
+    "reward_name": "Diskon 50% Spa Treatment",
+    "business_name": "Spa Dewata Bali",
+    "guide_id": "7f3a9c21-4e8b-4d2f-b6a1-1c0e3f8d5a47",
+    "notes": "Tolong disiapkan untuk kunjungan Sabtu pagi",
+    "created_at": "2026-05-11T14:00:00Z"
+  }
+}</code></pre>
+            </div>
+
+            <h3 class="subsection-title">Error Responses</h3>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Status</th><th>Code</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>400</td><td>insufficient_points</td><td>Saldo poin guide tidak cukup untuk reward ini</td></tr>
+                  <tr><td>400</td><td>min_visits_not_met</td><td>Guide belum memenuhi syarat minimum kunjungan</td></tr>
+                  <tr><td>404</td><td>reward_not_found</td><td>reward_id tidak ditemukan atau sudah tidak aktif</td></tr>
+                  <tr><td>404</td><td>business_not_found</td><td>business_id tidak ditemukan</td></tr>
+                  <tr><td>409</td><td>out_of_stock</td><td>Stok reward habis (stock = 0)</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-redeem"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-redeem">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl -X POST http://localhost:8002/api/v1/points/redeem \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "business_id": "a1b2c3d4-5e6f-7890-abcd-ef1234567890",
+    "reward_id": "f7e8d9c0-b1a2-3456-7890-abcdef123456",
+    "notes": "Tolong disiapkan untuk kunjungan Sabtu pagi"
+  }'</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 10. GET /points/redemptions -->
+        <div class="endpoint-card" id="redemptions">
+          <div class="endpoint-header">
+            <span class="badge badge-get">GET</span>
+            <span class="endpoint-path">/points/redemptions</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-auth">🔐 JWT required</span>
+              <span class="badge badge-guide">guide</span>
+            </div>
+            <span class="endpoint-desc">Daftar permintaan redeem milik guide</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Mengembalikan semua redemption request yang pernah dibuat oleh guide yang sedang login, beserta statusnya (pending / approved / rejected).</p>
+
+            <h3 class="subsection-title">Response 200</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "items": [
+      {
+        "id": "a2b3c4d5-e6f7-8901-2345-67890abcdef1",
+        "status": "approved",
+        "points_required": 500,
+        "reward_name": "Diskon 50% Spa Treatment",
+        "business_name": "Spa Dewata Bali",
+        "approved_at": "2026-05-09T10:00:00Z",
+        "created_at": "2026-05-08T09:15:00Z"
+      },
+      {
+        "id": "b3c4d5e6-f7a8-9012-3456-78901bcdef23",
+        "status": "pending",
+        "points_required": 300,
+        "reward_name": "Free Minuman Welcome Drink",
+        "business_name": "Warung Sari Rasa",
+        "approved_at": null,
+        "created_at": "2026-05-11T13:00:00Z"
+      }
+    ],
+    "pagination": { "page": 1, "per_page": 20, "total": 2, "total_pages": 1 }
+  }
+}</code></pre>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-redemptions"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-redemptions">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl -X GET http://localhost:8002/api/v1/points/redemptions \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 11. GET /points/redemptions/incoming -->
+        <div class="endpoint-card" id="incoming">
+          <div class="endpoint-header">
+            <span class="badge badge-get">GET</span>
+            <span class="endpoint-path">/points/redemptions/incoming</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-auth">🔐 JWT required</span>
+              <span class="badge badge-owner">business_owner</span>
+            </div>
+            <span class="endpoint-desc">Daftar permintaan redeem masuk dari guide</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Mengembalikan semua redemption request yang masuk ke usaha-usaha milik business_owner yang sedang login. Default menampilkan hanya yang berstatus <code>pending</code>. Gunakan query param <code>status</code> untuk filter semua status.</p>
+
+            <h3 class="subsection-title">Query Parameters</h3>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Parameter</th><th>Tipe</th><th>Default</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>status</td><td>string</td><td>pending</td><td><code>pending</code> | <code>approved</code> | <code>rejected</code> | <code>all</code></td></tr>
+                  <tr><td>business_id</td><td>UUID</td><td>—</td><td>Filter per usaha (opsional)</td></tr>
+                  <tr><td>page</td><td>integer</td><td>1</td><td>Nomor halaman</td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="subsection-title">Response 200</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "items": [
+      {
+        "id": "b3c4d5e6-f7a8-9012-3456-78901bcdef23",
+        "status": "pending",
+        "points_required": 300,
+        "reward_name": "Free Minuman Welcome Drink",
+        "guide_name": "I Wayan Dharma",
+        "guide_id": "7f3a9c21-4e8b-4d2f-b6a1-1c0e3f8d5a47",
+        "business_name": "Warung Sari Rasa",
+        "notes": "",
+        "created_at": "2026-05-11T13:00:00Z"
+      }
+    ],
+    "pagination": { "page": 1, "per_page": 20, "total": 1, "total_pages": 1 }
+  }
+}</code></pre>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-incoming"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-incoming">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl -X GET "http://localhost:8002/api/v1/points/redemptions/incoming?status=pending" \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 12. PUT /points/redemptions/:id/approve -->
+        <div class="endpoint-card" id="approve">
+          <div class="endpoint-header">
+            <span class="badge badge-put">PUT</span>
+            <span class="endpoint-path">/points/redemptions/:id/approve</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-auth">🔐 JWT required</span>
+              <span class="badge badge-owner">business_owner</span>
+            </div>
+            <span class="endpoint-desc">Setujui permintaan redeem</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Business owner menyetujui redemption request dari guide. Saat diapprove, sistem akan memotong poin dari saldo guide secara atomik menggunakan database transaction untuk mencegah race condition.</p>
+
+            <div class="alert alert-success">
+              <span class="alert-icon">✅</span>
+              <div>Setelah approve berhasil, saldo poin guide akan langsung berkurang. Aksi ini <strong>tidak dapat dibatalkan</strong>. Pastikan sudah memberikan reward fisik ke guide sebelum approve.</div>
+            </div>
+
+            <h3 class="subsection-title">Path Parameters</h3>
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Parameter</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>id</td><td>UUID</td><td>ID redemption yang akan diapprove <span class="required-badge">required</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="subsection-title">Request Body (optional)</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "notes": "Reward sudah diberikan, selamat menikmati spa treatment!"
+}</code></pre>
+            </div>
+
+            <h3 class="subsection-title">Response 200</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "id": "a2b3c4d5-e6f7-8901-2345-67890abcdef1",
+    "status": "approved",
+    "points_deducted": 500,
+    "guide_new_balance": 750,
+    "reward_name": "Diskon 50% Spa Treatment",
+    "notes": "Reward sudah diberikan, selamat menikmati spa treatment!",
+    "approved_at": "2026-05-11T15:30:00Z"
+  }
+}</code></pre>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-approve"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-approve">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl -X PUT http://localhost:8002/api/v1/points/redemptions/a2b3c4d5-e6f7-8901-2345-67890abcdef1/approve \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{"notes": "Reward sudah diberikan, selamat menikmati spa treatment!"}'</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 13. PUT /points/redemptions/:id/reject -->
+        <div class="endpoint-card" id="reject">
+          <div class="endpoint-header">
+            <span class="badge badge-put">PUT</span>
+            <span class="endpoint-path">/points/redemptions/:id/reject</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-auth">🔐 JWT required</span>
+              <span class="badge badge-owner">business_owner</span>
+            </div>
+            <span class="endpoint-desc">Tolak permintaan redeem</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Business owner menolak redemption request dari guide. Poin guide <strong>tidak dipotong</strong> saat ditolak — saldo guide tetap utuh. Field <code>reason</code> wajib diisi agar guide tahu alasan penolakan.</p>
+
+            <h3 class="subsection-title">Request Body</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "reason": "Stok reward sudah habis untuk periode ini. Silakan coba lagi bulan depan."
+}</code></pre>
+            </div>
+
+            <div class="table-wrapper">
+              <table>
+                <thead><tr><th>Field</th><th>Tipe</th><th>Keterangan</th></tr></thead>
+                <tbody>
+                  <tr><td>reason</td><td>string</td><td>Alasan penolakan yang akan dilihat oleh guide <span class="required-badge">required</span></td></tr>
+                </tbody>
+              </table>
+            </div>
+
+            <h3 class="subsection-title">Response 200</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "id": "b3c4d5e6-f7a8-9012-3456-78901bcdef23",
+    "status": "rejected",
+    "points_deducted": 0,
+    "reward_name": "Free Minuman Welcome Drink",
+    "reason": "Stok reward sudah habis untuk periode ini. Silakan coba lagi bulan depan.",
+    "rejected_at": "2026-05-11T16:00:00Z"
+  }
+}</code></pre>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-reject"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-reject">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl -X PUT http://localhost:8002/api/v1/points/redemptions/b3c4d5e6-f7a8-9012-3456-78901bcdef23/reject \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{"reason": "Stok reward sudah habis untuk periode ini. Silakan coba lagi bulan depan."}'</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- 14. GET /health -->
+        <div class="endpoint-card" id="health">
+          <div class="endpoint-header">
+            <span class="badge badge-get">GET</span>
+            <span class="endpoint-path">/health</span>
+            <div class="endpoint-badges">
+              <span class="badge badge-public">public</span>
+            </div>
+            <span class="endpoint-desc">Cek status Point Service</span>
+          </div>
+          <div class="endpoint-body">
+            <p>Health check endpoint untuk monitoring dan container orchestration (Docker, Kubernetes). Mengembalikan status service dan koneksi database.</p>
+
+            <h3 class="subsection-title">Response 200</h3>
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">json</span></div>
+              <pre><code class="language-json">{
+  "status": "ok",
+  "service": "point-service",
+  "version": "1.0.0",
+  "database": "connected"
+}</code></pre>
+            </div>
+
+            <button class="collapsible-toggle" data-target="curl-health"><span class="toggle-arrow">▸</span> cURL Example</button>
+            <div class="collapsible-content" id="curl-health">
+              <div class="code-block">
+                <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                <pre><code class="language-bash">curl http://localhost:8002/health</code></pre>
+              </div>
+            </div>
+          </div>
+        </div>
+
+        <!-- Page Footer -->
+        <div class="page-footer">
+          <nav class="footer-nav">
+            <a href="auth.html" class="footer-nav-item">
+              <span class="footer-nav-label">← Sebelumnya</span>
+              <span class="footer-nav-title">Auth Service</span>
+            </a>
+            <a href="business.html" class="footer-nav-item" style="text-align:right;">
+              <span class="footer-nav-label">Berikutnya →</span>
+              <span class="footer-nav-title">Business Service</span>
+            </a>
+          </nav>
+          <span class="footer-copy">MaiMelali Docs · Point Service v1.0</span>
+        </div>
+
+      </div>
+    </main>
+
+    <aside class="right-sidebar" id="rightSidebar">
+      <div class="right-sidebar-title">On this page</div>
+      <nav class="right-sidebar-nav" id="rightSidebarNav"></nav>
+    </aside>
+  </div>
+
+  <div class="chat-widget" id="chatWidget">
+    <button class="chat-fab" id="chatFab" title="AI Assistant (⌘/)">💬</button>
+    <div class="chat-panel" id="chatPanel">
+      <div class="chat-header">
+        <div class="chat-header-icon">🤖</div>
+        <div><div class="chat-header-title">Docs Assistant</div><div class="chat-header-sub">OpenRouter AI</div></div>
+        <div class="chat-header-actions">
+          <button class="chat-btn-sm" id="chatClear" title="Clear">🗑</button>
+          <button class="chat-btn-sm" id="chatClose">✕</button>
+        </div>
+      </div>
+      <div class="chat-api-key-prompt" style="display:none;flex-direction:column;gap:12px;padding:20px;">
+        <p>Masukkan Gemini API Key.<br><a href="https://aistudio.google.com/app/apikey" target="_blank">Dapatkan gratis →</a></p>
+        <input type="password" class="chat-api-input" id="apiKeyInput" placeholder="AIza...">
+        <button class="chat-save-key-btn" id="saveApiKey">Simpan &amp; Aktifkan</button>
+      </div>
+      <div class="chat-main-ui" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="quick-actions" id="quickActions">
+          <button class="quick-action-btn">Bagaimana cara guide earn poin?</button>
+          <button class="quick-action-btn">Jelaskan logika kalkulasi balance</button>
+          <button class="quick-action-btn">Cara approve redemption?</button>
+          <button class="quick-action-btn">Dimana file point service handler?</button>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" class="chat-text-input" id="chatInput" placeholder="Tanya tentang MaiMelali...">
+          <button class="chat-send-btn" id="chatSend">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

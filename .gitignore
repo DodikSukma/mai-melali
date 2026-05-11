@@ -6,7 +6,7 @@
 ._*
 
 # Custom folder icons
-Icon
+Icon
 
 # Volume root files
 .DocumentRevisions-V100
@@ -16,3 +16,25 @@ Icon
 .Trashes
 .VolumeIcon.icns
 .com.apple.timemachine.donotpresent
+
+### MaiMelali — generated at runtime
+# Service logs written by `make dev`
+logs/
+
+# PID files written by `make dev`
+pids/
+
+# Go build output from `make build`
+**/build/
+
+# Environment variable files — never commit secrets
+**/.env
+
+### Node / Next.js
+frontend/.next/
+frontend/node_modules/
+frontend/.env.local
+
+### Go
+backend/**/*.test
+backend/**/vendor/

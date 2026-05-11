@@ -1,0 +1,837 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-context" content="Database Schema dan ERD — PostgreSQL maimelali_dev">
+  <title>Database Schema — MaiMelali Docs</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+  <nav class="navbar">
+    <button class="icon-btn sidebar-toggle" id="sidebarToggle">☰</button>
+    <a href="../index.html" class="navbar-brand"><div class="logo-mark">M</div><div><div>MaiMelali</div><div class="brand-sub">Documentation</div></div></a>
+    <div class="navbar-search"><button class="search-trigger" id="searchTrigger"><span class="search-icon">🔍</span><span>Cari dokumentasi...</span><span class="search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span></button></div>
+    <div class="navbar-actions"><button class="icon-btn" id="themeToggle">🌙</button></div>
+  </nav>
+
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-modal">
+      <div class="search-input-wrapper"><span class="search-icon">🔍</span><input type="text" class="search-input" id="searchInput" placeholder="Cari..."></div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-footer"><span><kbd>↑</kbd><kbd>↓</kbd> navigasi</span><span><kbd>↵</kbd> buka</span><span><kbd>Esc</kbd> tutup</span></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><nav class="sidebar-nav" id="sidebarNav"></nav></aside>
+
+    <main class="content">
+      <div class="content-inner">
+
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+          <a href="../index.html">Home</a>
+          <span class="breadcrumb-sep">›</span>
+          <span>Database</span>
+          <span class="breadcrumb-sep">›</span>
+          <span>Schema &amp; ERD</span>
+        </nav>
+
+        <!-- Page Header -->
+        <h1 class="page-title">Database Schema</h1>
+        <p class="page-subtitle">PostgreSQL database <code>maimelali_dev</code> — 13 tabel, dikelola oleh 4 service. Setiap service punya migration files-nya sendiri.</p>
+
+        <!-- Overview -->
+        <h2 id="overview-db" class="section-title">Overview</h2>
+
+        <div class="card-grid" style="grid-template-columns:repeat(auto-fill,minmax(180px,1fr));margin-bottom:20px;">
+          <div class="card" style="margin:0;text-align:center;">
+            <div style="font-size:28px;font-weight:700;color:var(--accent);">13</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Total Tabel</div>
+          </div>
+          <div class="card" style="margin:0;text-align:center;">
+            <div style="font-size:28px;font-weight:700;color:var(--blue-text);">4</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Microservices</div>
+          </div>
+          <div class="card" style="margin:0;text-align:center;">
+            <div style="font-size:28px;font-weight:700;color:var(--amber-text);">UUID</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Primary Keys</div>
+          </div>
+          <div class="card" style="margin:0;text-align:center;">
+            <div style="font-size:28px;font-weight:700;color:var(--purple-text);">Soft</div>
+            <div style="font-size:12px;color:var(--text-muted);margin-top:4px;">Delete Strategy</div>
+          </div>
+        </div>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Properti</th><th>Nilai</th></tr>
+            </thead>
+            <tbody>
+              <tr><td>Database</td><td><code>maimelali_dev</code></td></tr>
+              <tr><td>RDBMS</td><td>PostgreSQL 15+</td></tr>
+              <tr><td>Migration Tool</td><td>golang-migrate (file SQL berurutan)</td></tr>
+              <tr><td>Naming Convention</td><td><code>snake_case</code> untuk semua nama tabel dan kolom</td></tr>
+              <tr><td>Soft Delete</td><td>Semua tabel punya kolom <code>deleted_at TIMESTAMPTZ</code> nullable. Record dihapus dengan cara mengisi kolom ini, bukan DELETE.</td></tr>
+              <tr><td>Primary Keys</td><td>UUID v4 di semua tabel — dibuat oleh aplikasi (bukan DB), menggunakan <code>google/uuid</code></td></tr>
+              <tr><td>Timestamps</td><td><code>created_at</code> (DEFAULT NOW()), <code>updated_at</code> (auto-update via trigger)</td></tr>
+              <tr><td>Timezone</td><td>Semua timestamp pakai <code>TIMESTAMPTZ</code> — disimpan UTC, dikonversi ke WIB di aplikasi</td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Service Ownership -->
+        <h2 id="service-ownership" class="section-title">Service Ownership</h2>
+        <p>Setiap service hanya boleh membaca dan menulis tabel yang dimilikinya. Cross-service data access dilakukan via API call, bukan JOIN lintas service.</p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr><th>Service</th><th>Tabel yang Dimiliki</th><th>Migration Path</th></tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td><span class="badge badge-auth">auth-service</span></td>
+                <td><code>users</code>, <code>roles</code>, <code>user_roles</code>, <code>refresh_tokens</code></td>
+                <td><code>backend/auth-service/migrations/</code></td>
+              </tr>
+              <tr>
+                <td><span class="badge" style="background:var(--accent-light);color:var(--accent);border:1px solid var(--accent-border);">point-service</span></td>
+                <td><code>point_rules</code>, <code>point_transactions</code>, <code>redemptions</code></td>
+                <td><code>backend/point-service/migrations/</code></td>
+              </tr>
+              <tr>
+                <td><span class="badge" style="background:var(--purple-light);color:var(--purple-text);border:1px solid rgba(188,140,255,.3);">business-service</span></td>
+                <td><code>businesses</code>, <code>guide_business_links</code>, <code>rewards</code>, <code>offers</code></td>
+                <td><code>backend/business-service/migrations/</code></td>
+              </tr>
+              <tr>
+                <td><span class="badge badge-guide">visit-service</span></td>
+                <td><code>qr_codes</code>, <code>visits</code></td>
+                <td><code>backend/visit-service/migrations/</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- ERD -->
+        <h2 id="erd" class="section-title">Entity Relationship Diagram</h2>
+        <p>Visual representasi 13 tabel beserta kolomnya, dikelompokkan berdasarkan service pemilik.</p>
+
+        <div class="erd-container">
+
+          <!-- Auth tables -->
+          <div style="display:flex;flex-direction:column;gap:12px;flex:1;min-width:200px;">
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--amber-text);margin-bottom:4px;">Auth Service</div>
+
+            <div class="erd-table">
+              <div class="erd-table-header auth-color">users</div>
+              <div class="erd-col"><span class="erd-col-pk">PK</span><span class="erd-col-name">id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-name">name</span><span class="erd-col-type">VARCHAR</span></div>
+              <div class="erd-col"><span class="erd-col-name">email</span><span class="erd-col-type">VARCHAR UQ</span></div>
+              <div class="erd-col"><span class="erd-col-name">password_hash</span><span class="erd-col-type">VARCHAR</span></div>
+              <div class="erd-col"><span class="erd-col-name">bio</span><span class="erd-col-type">TEXT</span></div>
+              <div class="erd-col"><span class="erd-col-name">photo_url</span><span class="erd-col-type">VARCHAR</span></div>
+              <div class="erd-col"><span class="erd-col-name">is_active</span><span class="erd-col-type">BOOL</span></div>
+              <div class="erd-col"><span class="erd-col-name">created_at</span><span class="erd-col-type">TIMESTAMPTZ</span></div>
+              <div class="erd-col"><span class="erd-col-name">deleted_at</span><span class="erd-col-type">TIMESTAMPTZ?</span></div>
+            </div>
+
+            <div class="erd-table">
+              <div class="erd-table-header auth-color">roles</div>
+              <div class="erd-col"><span class="erd-col-pk">PK</span><span class="erd-col-name">id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-name">name</span><span class="erd-col-type">VARCHAR UQ</span></div>
+              <div class="erd-col"><span class="erd-col-name">created_at</span><span class="erd-col-type">TIMESTAMPTZ</span></div>
+            </div>
+
+            <div class="erd-table">
+              <div class="erd-table-header auth-color">user_roles</div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">user_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">role_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-name">created_at</span><span class="erd-col-type">TIMESTAMPTZ</span></div>
+            </div>
+
+            <div class="erd-table">
+              <div class="erd-table-header auth-color">refresh_tokens</div>
+              <div class="erd-col"><span class="erd-col-pk">PK</span><span class="erd-col-name">id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">user_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-name">token</span><span class="erd-col-type">VARCHAR UQ</span></div>
+              <div class="erd-col"><span class="erd-col-name">expires_at</span><span class="erd-col-type">TIMESTAMPTZ</span></div>
+              <div class="erd-col"><span class="erd-col-name">is_revoked</span><span class="erd-col-type">BOOL</span></div>
+            </div>
+          </div>
+
+          <!-- Point tables -->
+          <div style="display:flex;flex-direction:column;gap:12px;flex:1;min-width:200px;">
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--accent);margin-bottom:4px;">Point Service</div>
+
+            <div class="erd-table">
+              <div class="erd-table-header point-color">point_rules</div>
+              <div class="erd-col"><span class="erd-col-pk">PK</span><span class="erd-col-name">id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">business_id</span><span class="erd-col-type">UUID UQ</span></div>
+              <div class="erd-col"><span class="erd-col-name">points_per_visit</span><span class="erd-col-type">INT</span></div>
+              <div class="erd-col"><span class="erd-col-name">min_visits_redeem</span><span class="erd-col-type">INT</span></div>
+              <div class="erd-col"><span class="erd-col-name">points_expiry_days</span><span class="erd-col-type">INT?</span></div>
+              <div class="erd-col"><span class="erd-col-name">is_active</span><span class="erd-col-type">BOOL</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">created_by</span><span class="erd-col-type">UUID</span></div>
+            </div>
+
+            <div class="erd-table">
+              <div class="erd-table-header point-color">point_transactions</div>
+              <div class="erd-col"><span class="erd-col-pk">PK</span><span class="erd-col-name">id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">guide_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">business_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">visit_id</span><span class="erd-col-type">UUID? UQ</span></div>
+              <div class="erd-col"><span class="erd-col-name">type</span><span class="erd-col-type">earn|redeem</span></div>
+              <div class="erd-col"><span class="erd-col-name">amount</span><span class="erd-col-type">INT</span></div>
+              <div class="erd-col"><span class="erd-col-name">balance_after</span><span class="erd-col-type">INT</span></div>
+              <div class="erd-col"><span class="erd-col-name">reference_id</span><span class="erd-col-type">UUID?</span></div>
+            </div>
+
+            <div class="erd-table">
+              <div class="erd-table-header point-color">redemptions</div>
+              <div class="erd-col"><span class="erd-col-pk">PK</span><span class="erd-col-name">id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">guide_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">business_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">reward_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-name">points_deducted</span><span class="erd-col-type">INT</span></div>
+              <div class="erd-col"><span class="erd-col-name">status</span><span class="erd-col-type">pending|approved|rejected</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">resolved_by</span><span class="erd-col-type">UUID?</span></div>
+              <div class="erd-col"><span class="erd-col-name">resolved_at</span><span class="erd-col-type">TIMESTAMPTZ?</span></div>
+            </div>
+          </div>
+
+          <!-- Business tables -->
+          <div style="display:flex;flex-direction:column;gap:12px;flex:1;min-width:200px;">
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--purple-text);margin-bottom:4px;">Business Service</div>
+
+            <div class="erd-table">
+              <div class="erd-table-header biz-color">businesses</div>
+              <div class="erd-col"><span class="erd-col-pk">PK</span><span class="erd-col-name">id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">owner_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-name">name</span><span class="erd-col-type">VARCHAR</span></div>
+              <div class="erd-col"><span class="erd-col-name">category</span><span class="erd-col-type">VARCHAR</span></div>
+              <div class="erd-col"><span class="erd-col-name">address</span><span class="erd-col-type">TEXT</span></div>
+              <div class="erd-col"><span class="erd-col-name">city</span><span class="erd-col-type">VARCHAR</span></div>
+              <div class="erd-col"><span class="erd-col-name">phone</span><span class="erd-col-type">VARCHAR</span></div>
+              <div class="erd-col"><span class="erd-col-name">is_active</span><span class="erd-col-type">BOOL</span></div>
+            </div>
+
+            <div class="erd-table">
+              <div class="erd-table-header biz-color">guide_business_links</div>
+              <div class="erd-col"><span class="erd-col-pk">PK</span><span class="erd-col-name">id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">guide_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">business_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-name">status</span><span class="erd-col-type">active|inactive</span></div>
+              <div class="erd-col"><span class="erd-col-name">joined_at</span><span class="erd-col-type">TIMESTAMPTZ</span></div>
+            </div>
+
+            <div class="erd-table">
+              <div class="erd-table-header biz-color">rewards</div>
+              <div class="erd-col"><span class="erd-col-pk">PK</span><span class="erd-col-name">id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">business_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-name">name</span><span class="erd-col-type">VARCHAR</span></div>
+              <div class="erd-col"><span class="erd-col-name">points_required</span><span class="erd-col-type">INT</span></div>
+              <div class="erd-col"><span class="erd-col-name">stock</span><span class="erd-col-type">INT (-1=∞)</span></div>
+              <div class="erd-col"><span class="erd-col-name">expires_at</span><span class="erd-col-type">TIMESTAMPTZ?</span></div>
+            </div>
+
+            <div class="erd-table">
+              <div class="erd-table-header biz-color">offers</div>
+              <div class="erd-col"><span class="erd-col-pk">PK</span><span class="erd-col-name">id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">business_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-name">title</span><span class="erd-col-type">VARCHAR</span></div>
+              <div class="erd-col"><span class="erd-col-name">offer_type</span><span class="erd-col-type">visits|points|both</span></div>
+              <div class="erd-col"><span class="erd-col-name">target_visits</span><span class="erd-col-type">INT</span></div>
+              <div class="erd-col"><span class="erd-col-name">target_points</span><span class="erd-col-type">INT</span></div>
+              <div class="erd-col"><span class="erd-col-name">max_guides</span><span class="erd-col-type">INT (-1=∞)</span></div>
+            </div>
+          </div>
+
+          <!-- Visit tables -->
+          <div style="display:flex;flex-direction:column;gap:12px;flex:1;min-width:200px;">
+            <div style="font-size:11px;font-weight:600;text-transform:uppercase;letter-spacing:.08em;color:var(--blue-text);margin-bottom:4px;">Visit Service</div>
+
+            <div class="erd-table">
+              <div class="erd-table-header visit-color">qr_codes</div>
+              <div class="erd-col"><span class="erd-col-pk">PK</span><span class="erd-col-name">id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">business_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-name">code</span><span class="erd-col-type">VARCHAR UQ</span></div>
+              <div class="erd-col"><span class="erd-col-name">label</span><span class="erd-col-type">VARCHAR</span></div>
+              <div class="erd-col"><span class="erd-col-name">is_active</span><span class="erd-col-type">BOOL</span></div>
+              <div class="erd-col"><span class="erd-col-name">expires_at</span><span class="erd-col-type">TIMESTAMPTZ?</span></div>
+              <div class="erd-col"><span class="erd-col-name">scan_count</span><span class="erd-col-type">INT</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">created_by</span><span class="erd-col-type">UUID</span></div>
+            </div>
+
+            <div class="erd-table">
+              <div class="erd-table-header visit-color">visits</div>
+              <div class="erd-col"><span class="erd-col-pk">PK</span><span class="erd-col-name">id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">guide_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">business_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">qr_code_id</span><span class="erd-col-type">UUID</span></div>
+              <div class="erd-col"><span class="erd-col-fk">FK</span><span class="erd-col-name">offer_id</span><span class="erd-col-type">UUID?</span></div>
+              <div class="erd-col"><span class="erd-col-name">points_earned</span><span class="erd-col-type">INT</span></div>
+              <div class="erd-col"><span class="erd-col-name">status</span><span class="erd-col-type">ENUM</span></div>
+              <div class="erd-col"><span class="erd-col-name">visit_date</span><span class="erd-col-type">TIMESTAMPTZ</span></div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Relationships -->
+        <div class="card" style="margin-top:8px;">
+          <strong style="display:block;margin-bottom:10px;">Relasi Antar Tabel</strong>
+          <div style="font-family:var(--font-mono);font-size:12.5px;line-height:2;color:var(--text-secondary);">
+            users ──&lt; user_roles &gt;── roles<br>
+            users ─── refresh_tokens<br>
+            users ──&lt; guide_business_links &gt;── businesses<br>
+            users ──&lt; point_transactions (sebagai guide)<br>
+            users ──&lt; redemptions (sebagai guide)<br>
+            businesses ──&lt; point_rules<br>
+            businesses ──&lt; rewards<br>
+            businesses ──&lt; offers<br>
+            businesses ──&lt; qr_codes<br>
+            qr_codes ──&lt; visits<br>
+            visits ──&lt; point_transactions (via visit_id)<br>
+            rewards ── redemptions
+          </div>
+        </div>
+
+        <!-- Table Documentation -->
+        <h2 id="tables" class="section-title">Dokumentasi Tabel</h2>
+
+        <!-- users -->
+        <h3 id="users" class="subsection-title">users <span style="font-size:12px;color:var(--amber-text);font-weight:400;margin-left:8px;">auth-service</span></h3>
+        <p>Tabel utama untuk semua pengguna sistem — baik guide maupun business owner. Role disimpan terpisah di tabel <code>user_roles</code>.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>UUID</td><td>NO</td><td>gen_random_uuid()</td><td>Primary key</td></tr>
+              <tr><td>name</td><td>VARCHAR(255)</td><td>NO</td><td>—</td><td>Nama lengkap pengguna</td></tr>
+              <tr><td>email</td><td>VARCHAR(255)</td><td>NO</td><td>—</td><td>Email unik, digunakan untuk login</td></tr>
+              <tr><td>password_hash</td><td>VARCHAR(255)</td><td>NO</td><td>—</td><td>bcrypt hash dari password</td></tr>
+              <tr><td>bio</td><td>TEXT</td><td>YES</td><td>NULL</td><td>Bio profil opsional</td></tr>
+              <tr><td>photo_url</td><td>VARCHAR(500)</td><td>YES</td><td>NULL</td><td>URL foto profil</td></tr>
+              <tr><td>is_active</td><td>BOOLEAN</td><td>NO</td><td>true</td><td>Status akun aktif/nonaktif</td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td>Waktu akun dibuat</td></tr>
+              <tr><td>updated_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td>Auto-update via trigger</td></tr>
+              <tr><td>deleted_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td>Soft delete — diisi saat akun dihapus</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Indexes:</strong> <code>idx_users_email</code> (UNIQUE), <code>idx_users_active</code> (WHERE is_active = true AND deleted_at IS NULL)</p>
+        <div class="code-block">
+          <div class="code-block-header"><span class="code-block-lang">sql</span><span>Get user dengan roles</span></div>
+          <pre><code class="language-sql">SELECT u.*, array_agg(r.name) AS roles
+FROM users u
+JOIN user_roles ur ON u.id = ur.user_id
+JOIN roles r ON ur.role_id = r.id
+WHERE u.email = $1
+  AND u.deleted_at IS NULL
+GROUP BY u.id;</code></pre>
+        </div>
+
+        <!-- roles -->
+        <h3 id="roles" class="subsection-title">roles <span style="font-size:12px;color:var(--amber-text);font-weight:400;margin-left:8px;">auth-service</span></h3>
+        <p>Tabel lookup untuk role yang tersedia. Saat ini hanya ada dua nilai: <code>guide</code> dan <code>business_owner</code>. Data ini di-seed saat pertama kali database diinisialisasi.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>UUID</td><td>NO</td><td>gen_random_uuid()</td><td>Primary key</td></tr>
+              <tr><td>name</td><td>VARCHAR(50)</td><td>NO</td><td>—</td><td>Nama role, unik: <code>guide</code> atau <code>business_owner</code></td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td>Waktu role dibuat</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <div class="code-block">
+          <div class="code-block-header"><span class="code-block-lang">sql</span></div>
+          <pre><code class="language-sql">SELECT * FROM roles WHERE name = 'guide';</code></pre>
+        </div>
+
+        <!-- user_roles -->
+        <h3 id="user-roles" class="subsection-title">user_roles <span style="font-size:12px;color:var(--amber-text);font-weight:400;margin-left:8px;">auth-service</span></h3>
+        <p>Junction table many-to-many antara users dan roles. Primary key komposit mencegah duplikasi role untuk user yang sama.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>user_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → users.id (ON DELETE CASCADE)</td></tr>
+              <tr><td>role_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → roles.id (ON DELETE CASCADE)</td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td>Waktu role ditetapkan ke user</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Primary Key:</strong> komposit <code>(user_id, role_id)</code></p>
+
+        <!-- refresh_tokens -->
+        <h3 id="refresh-tokens" class="subsection-title">refresh_tokens <span style="font-size:12px;color:var(--amber-text);font-weight:400;margin-left:8px;">auth-service</span></h3>
+        <p>Menyimpan refresh token untuk rotasi JWT. Token disimpan sebagai opaque string (bukan JWT) dengan TTL 7 hari. Saat logout atau refresh, token lama di-revoke.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>UUID</td><td>NO</td><td>gen_random_uuid()</td><td>Primary key</td></tr>
+              <tr><td>user_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → users.id</td></tr>
+              <tr><td>token</td><td>VARCHAR(255)</td><td>NO</td><td>—</td><td>Token string unik (random hex 64 char)</td></tr>
+              <tr><td>expires_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>—</td><td>Expiry time (NOW() + 7 days)</td></tr>
+              <tr><td>is_revoked</td><td>BOOLEAN</td><td>NO</td><td>false</td><td>True jika sudah di-logout atau dirotasi</td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Indexes:</strong> <code>idx_refresh_tokens_token</code> (UNIQUE), <code>idx_refresh_tokens_user</code> (btree pada user_id)</p>
+
+        <!-- point_rules -->
+        <h3 id="point-rules" class="subsection-title">point_rules <span style="font-size:12px;color:var(--accent);font-weight:400;margin-left:8px;">point-service</span></h3>
+        <p>Konfigurasi aturan poin per usaha. Constraint UNIQUE pada <code>business_id</code> memastikan setiap usaha hanya punya satu aturan aktif. Update aturan dilakukan via PUT, bukan INSERT baru.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>UUID</td><td>NO</td><td>gen_random_uuid()</td><td>Primary key</td></tr>
+              <tr><td>business_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → businesses.id, UNIQUE</td></tr>
+              <tr><td>points_per_visit</td><td>INT</td><td>NO</td><td>100</td><td>Poin yang didapat guide per scan QR</td></tr>
+              <tr><td>min_visits_for_redeem</td><td>INT</td><td>NO</td><td>1</td><td>Jumlah minimum kunjungan sebelum bisa redeem</td></tr>
+              <tr><td>points_expiry_days</td><td>INT</td><td>YES</td><td>NULL</td><td>NULL = poin tidak pernah expired</td></tr>
+              <tr><td>is_active</td><td>BOOLEAN</td><td>NO</td><td>true</td><td>Aturan aktif atau tidak</td></tr>
+              <tr><td>created_by</td><td>UUID</td><td>NO</td><td>—</td><td>FK → users.id (business_owner)</td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td></td></tr>
+              <tr><td>updated_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+              <tr><td>deleted_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- point_transactions -->
+        <h3 id="point-transactions" class="subsection-title">point_transactions <span style="font-size:12px;color:var(--accent);font-weight:400;margin-left:8px;">point-service</span></h3>
+        <p>Ledger immutable semua transaksi poin. Setiap baris adalah satu event earn atau redeem. Saldo guide dihitung dengan menjumlahkan semua transaksi, bukan disimpan di kolom terpisah.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>UUID</td><td>NO</td><td>gen_random_uuid()</td><td>Primary key</td></tr>
+              <tr><td>guide_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → users.id</td></tr>
+              <tr><td>business_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → businesses.id</td></tr>
+              <tr><td>visit_id</td><td>UUID</td><td>YES</td><td>NULL</td><td>FK → visits.id, UNIQUE (mencegah double earn per kunjungan)</td></tr>
+              <tr><td>type</td><td>VARCHAR(20)</td><td>NO</td><td>—</td><td><code>earn</code> atau <code>redeem</code></td></tr>
+              <tr><td>amount</td><td>INT</td><td>NO</td><td>—</td><td>Jumlah poin, selalu positif</td></tr>
+              <tr><td>balance_after</td><td>INT</td><td>YES</td><td>NULL</td><td>Saldo guide setelah transaksi ini (snapshot)</td></tr>
+              <tr><td>description</td><td>TEXT</td><td>YES</td><td>NULL</td><td>Keterangan transaksi untuk tampilan guide</td></tr>
+              <tr><td>reference_id</td><td>UUID</td><td>YES</td><td>NULL</td><td>Diisi dengan redemption_id jika type = <code>redeem</code></td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td></td></tr>
+              <tr><td>deleted_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Indexes:</strong> <code>idx_pt_guide_id</code>, <code>idx_pt_business_id</code>, <code>idx_pt_type</code>, <code>idx_pt_visit_id</code> UNIQUE WHERE deleted_at IS NULL</p>
+        <div class="code-block">
+          <div class="code-block-header"><span class="code-block-lang">sql</span><span>Hitung saldo guide di satu usaha</span></div>
+          <pre><code class="language-sql">SELECT
+  SUM(CASE WHEN type = 'earn'   THEN amount ELSE 0 END) AS total_earned,
+  SUM(CASE WHEN type = 'redeem' THEN amount ELSE 0 END) AS total_redeemed,
+  SUM(CASE WHEN type = 'earn' THEN amount ELSE -amount END) AS balance
+FROM point_transactions
+WHERE guide_id   = $1
+  AND business_id = $2
+  AND deleted_at IS NULL;</code></pre>
+        </div>
+
+        <!-- redemptions -->
+        <h3 id="redemptions" class="subsection-title">redemptions <span style="font-size:12px;color:var(--accent);font-weight:400;margin-left:8px;">point-service</span></h3>
+        <p>Mencatat setiap permintaan penukaran poin dari guide. Status bergerak satu arah: <code>pending → approved</code> atau <code>pending → rejected</code>. Tidak bisa kembali ke pending.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>UUID</td><td>NO</td><td>gen_random_uuid()</td><td>Primary key</td></tr>
+              <tr><td>guide_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → users.id (guide yang request)</td></tr>
+              <tr><td>business_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → businesses.id</td></tr>
+              <tr><td>reward_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → rewards.id (reward yang di-request)</td></tr>
+              <tr><td>points_deducted</td><td>INT</td><td>NO</td><td>—</td><td>Poin yang akan dipotong saat approved</td></tr>
+              <tr><td>status</td><td>VARCHAR(20)</td><td>NO</td><td>pending</td><td><code>pending</code> | <code>approved</code> | <code>rejected</code></td></tr>
+              <tr><td>notes</td><td>TEXT</td><td>YES</td><td>NULL</td><td>Catatan dari guide saat request</td></tr>
+              <tr><td>reason</td><td>TEXT</td><td>YES</td><td>NULL</td><td>Alasan penolakan dari business owner</td></tr>
+              <tr><td>resolved_by</td><td>UUID</td><td>YES</td><td>NULL</td><td>FK → users.id (business owner yang resolve)</td></tr>
+              <tr><td>resolved_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td>Waktu approve/reject</td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td></td></tr>
+              <tr><td>updated_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+              <tr><td>deleted_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Indexes:</strong> <code>idx_redemptions_guide</code>, <code>idx_redemptions_business</code>, <code>idx_redemptions_status</code></p>
+
+        <!-- businesses -->
+        <h3 id="businesses" class="subsection-title">businesses <span style="font-size:12px;color:var(--purple-text);font-weight:400;margin-left:8px;">business-service</span></h3>
+        <p>Data master usaha pariwisata. Satu owner bisa memiliki lebih dari satu usaha.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>UUID</td><td>NO</td><td>gen_random_uuid()</td><td>Primary key</td></tr>
+              <tr><td>owner_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → users.id (business_owner)</td></tr>
+              <tr><td>name</td><td>VARCHAR(255)</td><td>NO</td><td>—</td><td>Nama usaha</td></tr>
+              <tr><td>description</td><td>TEXT</td><td>YES</td><td>NULL</td><td>Deskripsi usaha</td></tr>
+              <tr><td>category</td><td>VARCHAR(50)</td><td>NO</td><td>—</td><td><code>spa</code> | <code>restaurant</code> | <code>activity</code> | <code>souvenir</code> | <code>transport</code></td></tr>
+              <tr><td>address</td><td>TEXT</td><td>YES</td><td>NULL</td><td>Alamat lengkap</td></tr>
+              <tr><td>city</td><td>VARCHAR(100)</td><td>NO</td><td>Bali</td><td>Kota</td></tr>
+              <tr><td>phone</td><td>VARCHAR(20)</td><td>YES</td><td>NULL</td><td>Nomor telepon dengan prefix +62</td></tr>
+              <tr><td>website</td><td>VARCHAR(500)</td><td>YES</td><td>NULL</td><td>URL website opsional</td></tr>
+              <tr><td>logo_url</td><td>VARCHAR(500)</td><td>YES</td><td>NULL</td><td>URL logo usaha</td></tr>
+              <tr><td>is_active</td><td>BOOLEAN</td><td>NO</td><td>true</td><td>Status usaha aktif/tidak</td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td></td></tr>
+              <tr><td>updated_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+              <tr><td>deleted_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Indexes:</strong> <code>idx_businesses_owner</code>, <code>idx_businesses_category</code>, <code>idx_businesses_active</code> (WHERE is_active = true AND deleted_at IS NULL)</p>
+
+        <!-- guide_business_links -->
+        <h3 id="guide-business-links" class="subsection-title">guide_business_links <span style="font-size:12px;color:var(--purple-text);font-weight:400;margin-left:8px;">business-service</span></h3>
+        <p>Merekam relasi many-to-many antara guide dan usaha. Seorang guide bisa terdaftar di banyak usaha. Saat guide keluar dari usaha, <code>left_at</code> diisi dan status berubah menjadi <code>inactive</code> — tidak dihapus.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>UUID</td><td>NO</td><td>gen_random_uuid()</td><td>Primary key</td></tr>
+              <tr><td>guide_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → users.id</td></tr>
+              <tr><td>business_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → businesses.id</td></tr>
+              <tr><td>status</td><td>VARCHAR(20)</td><td>NO</td><td>active</td><td><code>active</code> | <code>inactive</code></td></tr>
+              <tr><td>joined_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td>Waktu guide join</td></tr>
+              <tr><td>left_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td>Diisi saat guide keluar</td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td></td></tr>
+              <tr><td>updated_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Unique Constraint:</strong> <code>(guide_id, business_id)</code> — satu guide hanya bisa join satu kali ke setiap usaha</p>
+        <p><strong>Indexes:</strong> <code>idx_gbl_guide</code>, <code>idx_gbl_business</code>, <code>idx_gbl_status</code></p>
+
+        <!-- rewards -->
+        <h3 id="rewards" class="subsection-title">rewards <span style="font-size:12px;color:var(--purple-text);font-weight:400;margin-left:8px;">business-service</span></h3>
+        <p>Katalog reward yang ditawarkan usaha kepada guide. Stock <code>-1</code> berarti unlimited.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>UUID</td><td>NO</td><td>gen_random_uuid()</td><td>Primary key</td></tr>
+              <tr><td>business_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → businesses.id</td></tr>
+              <tr><td>name</td><td>VARCHAR(255)</td><td>NO</td><td>—</td><td>Nama reward</td></tr>
+              <tr><td>description</td><td>TEXT</td><td>YES</td><td>NULL</td><td>Deskripsi detail reward</td></tr>
+              <tr><td>points_required</td><td>INT</td><td>NO</td><td>—</td><td>Poin yang dibutuhkan untuk redeem</td></tr>
+              <tr><td>stock</td><td>INT</td><td>NO</td><td>-1</td><td>Stok tersisa; -1 = unlimited</td></tr>
+              <tr><td>expires_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td>NULL = tidak pernah expired</td></tr>
+              <tr><td>is_active</td><td>BOOLEAN</td><td>NO</td><td>true</td><td>Reward aktif atau tidak</td></tr>
+              <tr><td>created_by</td><td>UUID</td><td>NO</td><td>—</td><td>FK → users.id</td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td></td></tr>
+              <tr><td>updated_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+              <tr><td>deleted_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- offers -->
+        <h3 id="offers" class="subsection-title">offers <span style="font-size:12px;color:var(--purple-text);font-weight:400;margin-left:8px;">business-service</span></h3>
+        <p>Penawaran yang dibuat usaha untuk menarik guide. Bisa dibrowse guide di halaman <code>/dashboard/guide/offers</code> dengan filter kategori.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>UUID</td><td>NO</td><td>gen_random_uuid()</td><td>Primary key</td></tr>
+              <tr><td>business_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → businesses.id</td></tr>
+              <tr><td>title</td><td>VARCHAR(255)</td><td>NO</td><td>—</td><td>Judul penawaran</td></tr>
+              <tr><td>description</td><td>TEXT</td><td>YES</td><td>NULL</td><td>Detail penawaran</td></tr>
+              <tr><td>offer_type</td><td>VARCHAR(20)</td><td>NO</td><td>—</td><td><code>visits</code> | <code>points</code> | <code>both</code></td></tr>
+              <tr><td>target_visits</td><td>INT</td><td>YES</td><td>NULL</td><td>Jumlah kunjungan yang dibutuhkan (untuk type visits/both)</td></tr>
+              <tr><td>target_points</td><td>INT</td><td>YES</td><td>NULL</td><td>Poin yang dibutuhkan (untuk type points/both)</td></tr>
+              <tr><td>reward_description</td><td>TEXT</td><td>YES</td><td>NULL</td><td>Deskripsi reward yang akan didapat</td></tr>
+              <tr><td>max_guides</td><td>INT</td><td>NO</td><td>-1</td><td>Batas maksimal guide yang bisa join; -1 = unlimited</td></tr>
+              <tr><td>current_guides</td><td>INT</td><td>NO</td><td>0</td><td>Jumlah guide yang sudah join offer ini</td></tr>
+              <tr><td>expires_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td>NULL = offer tidak expired</td></tr>
+              <tr><td>is_active</td><td>BOOLEAN</td><td>NO</td><td>true</td><td></td></tr>
+              <tr><td>created_by</td><td>UUID</td><td>NO</td><td>—</td><td>FK → users.id</td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td></td></tr>
+              <tr><td>updated_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+              <tr><td>deleted_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Indexes:</strong> <code>idx_offers_business</code>, <code>idx_offers_active</code>, <code>idx_offers_type</code></p>
+
+        <!-- qr_codes -->
+        <h3 id="qr-codes" class="subsection-title">qr_codes <span style="font-size:12px;color:var(--blue-text);font-weight:400;margin-left:8px;">visit-service</span></h3>
+        <p>QR code yang dibuat usaha untuk di-scan guide. Satu usaha bisa punya banyak QR aktif (misal: satu per pintu/lantai). <code>scan_count</code> di-increment setiap kali QR berhasil discan.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>UUID</td><td>NO</td><td>gen_random_uuid()</td><td>Primary key</td></tr>
+              <tr><td>business_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → businesses.id</td></tr>
+              <tr><td>code</td><td>VARCHAR(64)</td><td>NO</td><td>—</td><td>Kode unik format <code>mai-{12alphanum}</code>, UNIQUE</td></tr>
+              <tr><td>label</td><td>VARCHAR(255)</td><td>YES</td><td>NULL</td><td>Label deskriptif (contoh: "Pintu Masuk Utama")</td></tr>
+              <tr><td>is_active</td><td>BOOLEAN</td><td>NO</td><td>true</td><td>QR aktif — hanya QR aktif bisa discan</td></tr>
+              <tr><td>expires_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td>NULL = tidak pernah expired</td></tr>
+              <tr><td>scan_count</td><td>INT</td><td>NO</td><td>0</td><td>Total scan berhasil sepanjang masa</td></tr>
+              <tr><td>last_scanned_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td>Waktu terakhir discan</td></tr>
+              <tr><td>created_by</td><td>UUID</td><td>NO</td><td>—</td><td>FK → users.id (business_owner)</td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td></td></tr>
+              <tr><td>updated_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+              <tr><td>deleted_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Partial Indexes (WHERE deleted_at IS NULL):</strong></p>
+        <ul>
+          <li><code>idx_qr_business</code> — btree(business_id)</li>
+          <li><code>idx_qr_code</code> — UNIQUE btree(code)</li>
+          <li><code>idx_qr_active</code> — btree dimana is_active = true</li>
+        </ul>
+
+        <!-- visits -->
+        <h3 id="visits" class="subsection-title">visits <span style="font-size:12px;color:var(--blue-text);font-weight:400;margin-left:8px;">visit-service</span></h3>
+        <p>Rekam jejak setiap kunjungan yang tercatat dari scan QR. Index duplikat (<code>idx_visits_dup_check</code>) digunakan secara eksplisit untuk deteksi fraud — memastikan guide tidak bisa scan QR yang sama dua kali dalam satu jam.</p>
+        <div class="table-wrapper">
+          <table>
+            <thead><tr><th>Kolom</th><th>Tipe</th><th>Nullable</th><th>Default</th><th>Keterangan</th></tr></thead>
+            <tbody>
+              <tr><td>id</td><td>UUID</td><td>NO</td><td>gen_random_uuid()</td><td>Primary key</td></tr>
+              <tr><td>guide_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → users.id (guide yang scan)</td></tr>
+              <tr><td>business_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → businesses.id (denormalized dari qr_code)</td></tr>
+              <tr><td>qr_code_id</td><td>UUID</td><td>NO</td><td>—</td><td>FK → qr_codes.id</td></tr>
+              <tr><td>offer_id</td><td>UUID</td><td>YES</td><td>NULL</td><td>FK → offers.id — diisi jika kunjungan terkait offer tertentu</td></tr>
+              <tr><td>points_earned</td><td>INT</td><td>NO</td><td>0</td><td>Poin yang didapat dari kunjungan ini</td></tr>
+              <tr><td>visit_date</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td>Waktu kunjungan tercatat</td></tr>
+              <tr><td>notes</td><td>TEXT</td><td>YES</td><td>NULL</td><td>Catatan opsional dari guide</td></tr>
+              <tr><td>status</td><td>visit_status</td><td>NO</td><td>pending</td><td>ENUM: <code>pending</code> | <code>confirmed</code> | <code>rejected</code></td></tr>
+              <tr><td>confirmed_by</td><td>UUID</td><td>YES</td><td>NULL</td><td>UUID business_owner yang konfirmasi (jika manual)</td></tr>
+              <tr><td>ip_address</td><td>VARCHAR(45)</td><td>YES</td><td>NULL</td><td>IP address saat scan — untuk audit trail</td></tr>
+              <tr><td>device_info</td><td>TEXT</td><td>YES</td><td>NULL</td><td>User agent string browser</td></tr>
+              <tr><td>created_at</td><td>TIMESTAMPTZ</td><td>NO</td><td>NOW()</td><td></td></tr>
+              <tr><td>updated_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+              <tr><td>deleted_at</td><td>TIMESTAMPTZ</td><td>YES</td><td>NULL</td><td></td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p><strong>Indexes (semua partial WHERE deleted_at IS NULL):</strong></p>
+        <ul>
+          <li><code>idx_visits_guide</code> — btree(guide_id)</li>
+          <li><code>idx_visits_business</code> — btree(business_id)</li>
+          <li><code>idx_visits_dup_check</code> — btree(guide_id, qr_code_id, visit_date DESC) — digunakan untuk cek duplikat scan dalam 1 jam</li>
+        </ul>
+
+        <!-- Common Queries -->
+        <h2 id="common-queries" class="section-title">Query Umum</h2>
+        <p>Query SQL yang sering digunakan dalam codebase. Semua menggunakan parameterized query — tidak ada string concatenation.</p>
+
+        <h3 class="subsection-title">1. Hitung Saldo Poin Guide</h3>
+        <p>Digunakan di <code>point-service/internal/repository/point_repository.go</code> untuk menampilkan saldo di dashboard guide.</p>
+        <div class="code-block">
+          <div class="code-block-header"><span class="code-block-lang">sql</span></div>
+          <pre><code class="language-sql">SELECT
+  COALESCE(SUM(CASE WHEN type = 'earn' THEN amount ELSE 0 END), 0)   AS total_earned,
+  COALESCE(SUM(CASE WHEN type = 'redeem' THEN amount ELSE 0 END), 0) AS total_redeemed,
+  COALESCE(SUM(CASE WHEN type = 'earn' THEN amount ELSE -amount END), 0) AS balance
+FROM point_transactions pt
+LEFT JOIN redemptions r ON pt.reference_id = r.id
+WHERE pt.guide_id    = $1
+  AND pt.business_id = $2
+  AND pt.deleted_at IS NULL;</code></pre>
+        </div>
+
+        <h3 class="subsection-title">2. Cek Scan Duplikat (Fraud Prevention)</h3>
+        <p>Dijalankan sebelum INSERT ke tabel <code>visits</code>. Jika EXISTS = true, request ditolak dengan HTTP 429.</p>
+        <div class="code-block">
+          <div class="code-block-header"><span class="code-block-lang">sql</span></div>
+          <pre><code class="language-sql">SELECT EXISTS(
+  SELECT 1 FROM visits
+  WHERE guide_id   = $1
+    AND qr_code_id = $2
+    AND visit_date > NOW() - INTERVAL '1 hour'
+    AND deleted_at IS NULL
+) AS is_duplicate;</code></pre>
+        </div>
+
+        <h3 class="subsection-title">3. Statistik Kunjungan Usaha Bulan Ini</h3>
+        <p>Digunakan di dashboard business untuk widget "Kunjungan Bulan Ini".</p>
+        <div class="code-block">
+          <div class="code-block-header"><span class="code-block-lang">sql</span></div>
+          <pre><code class="language-sql">SELECT
+  COUNT(*)                    AS total_visits,
+  COUNT(DISTINCT guide_id)    AS unique_guides,
+  SUM(points_earned)          AS total_points_distributed
+FROM visits
+WHERE business_id = $1
+  AND EXTRACT(YEAR  FROM visit_date) = EXTRACT(YEAR  FROM NOW())
+  AND EXTRACT(MONTH FROM visit_date) = EXTRACT(MONTH FROM NOW())
+  AND deleted_at IS NULL
+  AND status != 'rejected';</code></pre>
+        </div>
+
+        <h3 class="subsection-title">4. Top Usaha Guide</h3>
+        <p>5 usaha terbanyak dikunjungi oleh guide tertentu — ditampilkan di profil guide.</p>
+        <div class="code-block">
+          <div class="code-block-header"><span class="code-block-lang">sql</span></div>
+          <pre><code class="language-sql">SELECT
+  b.id,
+  b.name,
+  b.category,
+  COUNT(v.id) AS visit_count
+FROM visits v
+JOIN businesses b ON v.business_id = b.id
+WHERE v.guide_id   = $1
+  AND v.deleted_at IS NULL
+  AND v.status     = 'confirmed'
+GROUP BY b.id, b.name, b.category
+ORDER BY visit_count DESC
+LIMIT 5;</code></pre>
+        </div>
+
+        <!-- Migrations -->
+        <h2 id="migrations" class="section-title">Menjalankan Migrations</h2>
+        <p>Setiap service mengelola migration-nya sendiri menggunakan file SQL berurutan.</p>
+
+        <div class="card" style="margin-bottom:16px;">
+          <strong>Konvensi penamaan file migration:</strong>
+          <pre style="margin-top:8px;font-family:var(--font-mono);font-size:13px;color:var(--text-secondary);">001_create_users_table.sql
+002_create_roles_table.sql
+003_create_user_roles_table.sql
+...</pre>
+        </div>
+
+        <div class="code-block">
+          <div class="code-block-header"><span class="code-block-lang">bash</span><span>Jalankan semua migrations</span></div>
+          <pre><code class="language-bash"># Dari root repository
+make migrate
+
+# Per service
+cd backend/auth-service && make migrate
+cd backend/point-service && make migrate
+cd backend/business-service && make migrate
+cd backend/visit-service && make migrate
+
+# DB URL
+export DB_URL="postgres://postgres:postgres@localhost:5432/maimelali_dev?sslmode=disable"</code></pre>
+        </div>
+
+        <h3 class="subsection-title">Cara Tambah Kolom Baru</h3>
+        <div class="steps">
+          <div class="step">
+            <div class="step-num">1</div>
+            <div class="step-content">
+              <div class="step-title">Buat file migration baru</div>
+              <div class="step-desc">Gunakan urutan nomor berikutnya. Contoh: <code>backend/auth-service/migrations/004_add_phone_to_users.sql</code></div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">2</div>
+            <div class="step-content">
+              <div class="step-title">Isi SQL migration</div>
+              <div class="step-desc">
+                <div class="code-block" style="margin:8px 0 0;">
+                  <div class="code-block-header"><span class="code-block-lang">sql</span></div>
+                  <pre><code class="language-sql">ALTER TABLE users ADD COLUMN phone VARCHAR(20);</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">3</div>
+            <div class="step-content">
+              <div class="step-title">Jalankan migration</div>
+              <div class="step-desc"><code>cd backend/auth-service && make migrate</code></div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">4</div>
+            <div class="step-content">
+              <div class="step-title">Update Go struct di repository</div>
+              <div class="step-desc">
+                <div class="code-block" style="margin:8px 0 0;">
+                  <div class="code-block-header"><span class="code-block-lang">go</span><span>internal/repository/user_repository.go</span></div>
+                  <pre><code class="language-go">type User struct {
+  ID        string  `db:"id"`
+  Name      string  `db:"name"`
+  Email     string  `db:"email"`
+  Phone     string  `db:"phone"` // tambah baris ini
+}</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+          <div class="step">
+            <div class="step-num">5</div>
+            <div class="step-content">
+              <div class="step-title">Update handler jika kolom perlu diexpose via API</div>
+              <div class="step-desc">Tambahkan field ke request/response struct di <code>internal/handler/</code> dan update validasi di service layer.</div>
+            </div>
+          </div>
+        </div>
+
+        <div class="alert alert-warning">
+          <span class="alert-icon">⚠️</span>
+          <div>Jangan pernah edit file migration yang sudah pernah dijalankan di environment lain. Selalu buat file migration baru untuk setiap perubahan schema — ini menjaga migration history tetap akurat.</div>
+        </div>
+
+        <!-- Page Footer -->
+        <div class="page-footer">
+          <nav class="footer-nav">
+            <a href="../flow/business.html" class="footer-nav-item">
+              <span class="footer-nav-label">← Sebelumnya</span>
+              <span class="footer-nav-title">Alur Pemilik Usaha</span>
+            </a>
+          </nav>
+          <div class="footer-copy">MaiMelali Docs · maimelali_dev · 13 tabel</div>
+        </div>
+
+      </div>
+    </main>
+
+    <aside class="right-sidebar" id="rightSidebar">
+      <div class="right-sidebar-title">On this page</div>
+      <nav class="right-sidebar-nav" id="rightSidebarNav"></nav>
+    </aside>
+  </div>
+
+  <div class="chat-widget" id="chatWidget">
+    <button class="chat-fab" id="chatFab">💬</button>
+    <div class="chat-panel" id="chatPanel">
+      <div class="chat-header">
+        <div class="chat-header-icon">🤖</div>
+        <div><div class="chat-header-title">Docs Assistant</div><div class="chat-header-sub">OpenRouter AI</div></div>
+        <div class="chat-header-actions">
+          <button class="chat-btn-sm" id="chatClear">🗑</button>
+          <button class="chat-btn-sm" id="chatClose">✕</button>
+        </div>
+      </div>
+      <div class="chat-api-key-prompt" style="display:none;flex-direction:column;gap:12px;padding:20px;">
+        <p>Masukkan Gemini API Key untuk mengaktifkan Docs Assistant.<br><a href="https://aistudio.google.com/app/apikey" target="_blank">Dapatkan gratis →</a></p>
+        <input type="password" class="chat-api-input" id="apiKeyInput" placeholder="AIza...">
+        <button class="chat-save-key-btn" id="saveApiKey">Simpan</button>
+      </div>
+      <div class="chat-main-ui" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="quick-actions" id="quickActions">
+          <button class="quick-action-btn">Jelaskan relasi tabel users dan roles</button>
+          <button class="quick-action-btn">Dimana query untuk get balance guide?</button>
+          <button class="quick-action-btn">Cara tambah kolom baru ke tabel?</button>
+          <button class="quick-action-btn">Tabel apa yang dipakai visit service?</button>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" class="chat-text-input" id="chatInput" placeholder="Tanya tentang database schema...">
+          <button class="chat-send-btn" id="chatSend">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

@@ -1,0 +1,663 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-context" content="Frontend Architecture Overview — Next.js 14">
+  <title>Frontend Overview — MaiMelali Docs</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+  <nav class="navbar">
+    <button class="icon-btn sidebar-toggle" id="sidebarToggle">☰</button>
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-mark">M</div>
+      <div><div>MaiMelali</div><div class="brand-sub">Documentation</div></div>
+    </a>
+    <div class="navbar-search">
+      <button class="search-trigger" id="searchTrigger">
+        <span class="search-icon">🔍</span><span>Cari dokumentasi...</span>
+        <span class="search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
+      </button>
+    </div>
+    <div class="navbar-actions">
+      <button class="icon-btn" id="themeToggle">🌙</button>
+    </div>
+  </nav>
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-modal">
+      <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Cari endpoint, halaman, tabel...">
+      </div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-footer"><span><kbd>↑</kbd><kbd>↓</kbd> navigasi</span><span><kbd>↵</kbd> buka</span><span><kbd>Esc</kbd> tutup</span></div>
+    </div>
+  </div>
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><nav class="sidebar-nav" id="sidebarNav"></nav></aside>
+    <main class="content">
+      <div class="content-inner">
+
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+          <a href="../index.html">Home</a>
+          <span class="breadcrumb-sep">›</span>
+          <a href="#">Frontend</a>
+          <span class="breadcrumb-sep">›</span>
+          <span>Overview</span>
+        </nav>
+
+        <!-- Page Header -->
+        <div class="page-header">
+          <div class="page-header-badge">Port 3000</div>
+          <h1 class="page-title">Frontend Overview</h1>
+          <p class="page-subtitle">Next.js 14 App Router, TypeScript, Tailwind CSS. Port 3000.</p>
+        </div>
+
+        <!-- Tech Stack -->
+        <section id="stack">
+          <h2>Tech Stack</h2>
+          <p>Frontend MaiMelali dibangun di atas fondasi modern yang opinionated — setiap pilihan teknologi dipilih untuk konsistensi dan developer experience yang baik.</p>
+
+          <div class="tech-grid">
+            <div class="tech-item">
+              <div class="tech-item-name">Next.js 14.2</div>
+              <div class="tech-item-desc">App Router, SSR/SSG, file-based routing. Semua halaman menggunakan direktori <code>app/</code>, bukan <code>pages/</code>.</div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-item-name">TypeScript 5</div>
+              <div class="tech-item-desc">Strict mode diaktifkan. Tidak boleh ada <code>any</code>. Semua props wajib di-type. Jalankan <code>npx tsc --noEmit</code> sebelum commit.</div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-item-name">Tailwind CSS 3</div>
+              <div class="tech-item-desc">Utility-first. Token warna, shadow, dan animasi kustom didefinisikan di <code>tailwind.config.ts</code>. Jangan hardcode hex color di className.</div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-item-name">Lucide React</div>
+              <div class="tech-item-desc">Library icon yang digunakan. Selalu verifikasi keberadaan icon sebelum digunakan — beberapa icon seperti <code>Instagram</code> tidak ada di versi ini.</div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-item-name">Axios</div>
+              <div class="tech-item-desc">HTTP client. Digunakan melalui factory function di <code>lib/api.ts</code> yang membuat satu instance per service dengan interceptor token otomatis.</div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-item-name">Plus Jakarta Sans</div>
+              <div class="tech-item-desc">Font utama. Dimuat via <code>next/font/google</code> di <code>layout.tsx</code>. Diaplikasikan dengan class <code>font-sans</code>. Mendukung weight 300–800.</div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-item-name">JetBrains Mono</div>
+              <div class="tech-item-desc">Font monospace untuk tampilan kode. Digunakan di elemen <code>code</code>, <code>pre</code>, dan terminal UI.</div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Folder Structure -->
+        <section id="folder-structure">
+          <h2>Folder Structure</h2>
+          <p>Semua kode frontend berada di <code>web/frontend/</code>. Gunakan path ini sebagai working directory untuk semua pekerjaan frontend.</p>
+
+          <div class="folder-tree">
+            <pre>frontend/
+├── app/
+│   ├── layout.tsx              ← Root layout, font loading, global providers
+│   ├── page.tsx                ← Landing page (public)
+│   ├── globals.css             ← Tailwind directives + custom CSS (.reveal animation)
+│   ├── login/
+│   │   └── page.tsx            ← Login form
+│   ├── register/
+│   │   └── page.tsx            ← Register form (pilih role: guide/business_owner)
+│   └── dashboard/
+│       ├── guide/
+│       │   ├── page.tsx        ← Dashboard guide (stats, poin, kunjungan)
+│       │   ├── scan/
+│       │   │   └── page.tsx    ← QR scanner (BarcodeDetector API)
+│       │   ├── offers/
+│       │   │   └── page.tsx    ← Browse &amp; join usaha
+│       │   ├── history/
+│       │   │   └── page.tsx    ← Riwayat kunjungan (placeholder)
+│       │   ├── rewards/
+│       │   │   └── page.tsx    ← Redeem reward (placeholder)
+│       │   └── settings/
+│       │       └── page.tsx    ← Pengaturan akun (placeholder)
+│       └── business/
+│           ├── page.tsx        ← Dashboard business owner
+│           ├── create/
+│           │   └── page.tsx    ← Daftar usaha (4-step form)
+│           ├── guides/
+│           │   └── page.tsx    ← Kelola guide (placeholder)
+│           ├── offers/
+│           │   └── page.tsx    ← Penawaran saya (placeholder)
+│           ├── reports/
+│           │   └── page.tsx    ← Laporan &amp; analitik (placeholder)
+│           └── settings/
+│               └── page.tsx    ← Pengaturan usaha (placeholder)
+├── components/
+│   ├── Navbar.tsx              ← Sticky nav + mobile drawer
+│   ├── HeroSection.tsx         ← Two-column hero (text + dashboard mockup)
+│   ├── HowItWorks.tsx          ← 3 langkah cara kerja
+│   ├── Features.tsx            ← 6-card grid fitur
+│   ├── ForWho.tsx              ← Guide vs Pemilik Usaha cards
+│   ├── Pricing.tsx             ← Free &amp; Usaha tier
+│   ├── CTASection.tsx          ← Full-teal CTA
+│   └── Footer.tsx              ← Dark navy footer
+├── lib/
+│   ├── api.ts                  ← Axios instances per service + service helpers
+│   └── auth.ts                 ← Token storage, getUser, clearTokens
+├── public/
+│   └── Logo.png                ← 1536×1024px RGBA PNG wordmark
+└── tailwind.config.ts          ← Custom colors, fonts, shadows, animations</pre>
+          </div>
+
+          <div class="callout callout-info">
+            <div class="callout-icon">ℹ️</div>
+            <div>
+              <strong>Halaman bertanda "placeholder"</strong><br>
+              Halaman dengan keterangan <em>placeholder</em> sudah ada file-nya tapi isinya belum dikembangkan. Ditargetkan untuk dikerjakan di sprint berikutnya.
+            </div>
+          </div>
+        </section>
+
+        <!-- Environment Variables -->
+        <section id="env-vars">
+          <h2>Environment Variables</h2>
+          <p>Semua environment variable untuk frontend disimpan di file <code>.env.local</code> di root direktori <code>frontend/</code>. File ini tidak dicommit ke repository — gunakan <code>.env.example</code> sebagai template.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Name</th>
+                  <th>Default Value</th>
+                  <th>Keterangan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>NEXT_PUBLIC_AUTH_URL</code></td>
+                  <td><code>http://localhost:8001</code></td>
+                  <td>Auth Service base URL (login, register, refresh token)</td>
+                </tr>
+                <tr>
+                  <td><code>NEXT_PUBLIC_POINT_URL</code></td>
+                  <td><code>http://localhost:8002</code></td>
+                  <td>Point Service base URL (saldo, transaksi, redeem)</td>
+                </tr>
+                <tr>
+                  <td><code>NEXT_PUBLIC_BUSINESS_URL</code></td>
+                  <td><code>http://localhost:8003</code></td>
+                  <td>Business Service base URL (usaha, offers, guides)</td>
+                </tr>
+                <tr>
+                  <td><code>NEXT_PUBLIC_VISIT_URL</code></td>
+                  <td><code>http://localhost:8004</code></td>
+                  <td>Visit Service base URL (QR code, kunjungan, statistik)</td>
+                </tr>
+                <tr>
+                  <td><code>NEXT_PUBLIC_APP_URL</code></td>
+                  <td><code>http://localhost:3000</code></td>
+                  <td>Frontend URL (digunakan untuk redirect setelah login/logout)</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-warning">
+            <div class="callout-icon">⚠️</div>
+            <div>
+              <strong>Deployment ke Production</strong><br>
+              Di production (Azure), ganti semua URL <code>localhost</code> dengan URL service yang sebenarnya. Variable dengan prefix <code>NEXT_PUBLIC_</code> akan ter-embed ke dalam JavaScript bundle dan bisa dilihat di browser.
+            </div>
+          </div>
+        </section>
+
+        <!-- API Client -->
+        <section id="api-client">
+          <h2>API Client (lib/api.ts)</h2>
+          <p>Seluruh komunikasi ke backend dilakukan melalui <code>lib/api.ts</code>. File ini menggunakan factory function untuk membuat satu Axios instance per service, masing-masing dengan interceptor yang sudah terkonfigurasi.</p>
+
+          <h3>Arsitektur</h3>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">typescript</span></div>
+            <pre><code class="language-typescript">// Factory function — membuat axios instance per service
+function makeClient(baseURL: string): AxiosInstance {
+  const client = axios.create({ baseURL, withCredentials: true })
+
+  // Request interceptor: attach Bearer token dari localStorage
+  client.interceptors.request.use(config => {
+    const token = localStorage.getItem('mm_access_token')
+    if (token) config.headers.Authorization = `Bearer ${token}`
+    return config
+  })
+
+  // Response interceptor: 401 → redirect ke /login
+  client.interceptors.response.use(
+    res => res,
+    err => {
+      if (err.response?.status === 401) {
+        localStorage.removeItem('mm_access_token')
+        window.location.href = '/login'
+      }
+      return Promise.reject(err)
+    }
+  )
+  return client
+}
+
+// Named exports — 4 instance untuk 4 service
+export const authApi     = makeClient(process.env.NEXT_PUBLIC_AUTH_URL!)
+export const pointApi    = makeClient(process.env.NEXT_PUBLIC_POINT_URL!)
+export const businessApi = makeClient(process.env.NEXT_PUBLIC_BUSINESS_URL!)
+export const visitApi    = makeClient(process.env.NEXT_PUBLIC_VISIT_URL!)
+
+// Service helper objects — tambahkan method baru di sini
+export const pointService = {
+  getBalance:       () => pointApi.get('/api/v1/points/balance'),
+  getTransactions:  (limit = 20) => pointApi.get(`/api/v1/points/transactions?per_page=${limit}`),
+  earnPoints:       (data: EarnPointsPayload) => pointApi.post('/api/v1/points/earn', data),
+  redeemPoints:     (data: RedeemPayload) => pointApi.post('/api/v1/points/redeem', data),
+}
+
+export const visitService = {
+  validateQR:       (code: string) => visitApi.get(`/api/v1/qr/scan/${code}`),
+  createVisit:      (data: CreateVisitPayload) => visitApi.post('/api/v1/visits', data),
+  getGuideVisits:   (page = 1) => visitApi.get(`/api/v1/visits/guide?page=${page}`),
+  getGuideQRCodes:  (businessId: string) => visitApi.get(`/api/v1/qr/${businessId}`),
+  createQR:         (data: CreateQRPayload) => visitApi.post('/api/v1/qr', data),
+}
+
+export const businessService = {
+  getMyBusiness:    () => businessApi.get('/api/v1/business/me'),
+  createBusiness:   (data: CreateBusinessPayload) => businessApi.post('/api/v1/business', data),
+  listOffers:       () => businessApi.get('/api/v1/offers'),
+  joinOffer:        (offerId: string) => businessApi.post(`/api/v1/offers/${offerId}/join`),
+}</code></pre>
+          </div>
+
+          <div class="callout callout-info">
+            <div class="callout-icon">ℹ️</div>
+            <div>
+              <strong>Menambah helper baru</strong><br>
+              Selalu tambahkan method baru ke service helper object yang sesuai (misal: panggilan ke Visit Service masuk ke <code>visitService</code>). Jangan panggil <code>visitApi.get(...)</code> secara langsung dari komponen.
+            </div>
+          </div>
+        </section>
+
+        <!-- Auth Flow -->
+        <section id="auth-flow">
+          <h2>Auth &amp; Token Flow</h2>
+          <p>MaiMelali menggunakan strategi dual-token: access token di localStorage dan refresh token sebagai HttpOnly cookie.</p>
+
+          <h3>Penyimpanan Token</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Token</th><th>Storage</th><th>Key / Cookie Name</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td>Access Token (JWT)</td>
+                  <td>localStorage</td>
+                  <td><code>mm_access_token</code></td>
+                </tr>
+                <tr>
+                  <td>Refresh Token</td>
+                  <td>HttpOnly Cookie (set oleh Auth Service)</td>
+                  <td><code>mm_refresh_token</code></td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Alur Saat Page Load</h3>
+          <ol>
+            <li><code>lib/auth.ts</code> → <code>getUser()</code> memanggil <code>GET /api/v1/me</code> dengan access token dari localStorage.</li>
+            <li>Jika response 401: coba <code>POST /api/v1/refresh</code> menggunakan refresh token dari cookie.</li>
+            <li>Jika refresh berhasil: simpan access token baru ke localStorage, ulangi request original.</li>
+            <li>Jika refresh juga gagal: <code>clearTokens()</code> → hapus <code>mm_access_token</code> dari localStorage → redirect ke <code>/login</code>.</li>
+          </ol>
+
+          <h3>UserProfile Type</h3>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">typescript</span></div>
+            <pre><code class="language-typescript">interface UserProfile {
+  id:        string
+  name:      string
+  email:     string
+  roles:     ('guide' | 'business_owner')[]
+  bio:       string | null
+  photo_url: string | null
+}</code></pre>
+          </div>
+
+          <h3>Route Protection (middleware.ts)</h3>
+          <p>File <code>middleware.ts</code> di root <code>frontend/</code> melindungi semua route di bawah <code>/dashboard</code>:</p>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">typescript</span></div>
+            <pre><code class="language-typescript">import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+
+export function middleware(request: NextRequest) {
+  const token = request.cookies.get('mm_refresh_token')
+  const isDashboard = request.nextUrl.pathname.startsWith('/dashboard')
+
+  if (isDashboard && !token) {
+    return NextResponse.redirect(new URL('/login', request.url))
+  }
+
+  return NextResponse.next()
+}
+
+export const config = {
+  matcher: ['/dashboard/:path*'],
+}</code></pre>
+          </div>
+
+          <div class="callout callout-warning">
+            <div class="callout-icon">⚠️</div>
+            <div>
+              <strong>Catatan Middleware</strong><br>
+              Middleware hanya mengecek keberadaan refresh token cookie sebagai sinyal login. Validasi token yang sesungguhnya dilakukan di client-side saat <code>getUser()</code> dipanggil. Jangan simpan logika bisnis di middleware.
+            </div>
+          </div>
+        </section>
+
+        <!-- Design System -->
+        <section id="design-system">
+          <h2>Design System</h2>
+          <p>Semua token desain didefinisikan di <code>tailwind.config.ts</code>. Gunakan token, bukan hardcode nilai hex di className.</p>
+
+          <h3>Color Tokens</h3>
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Token</th><th>Hex</th><th>Kelas Tailwind</th><th>Penggunaan</th></tr></thead>
+              <tbody>
+                <tr>
+                  <td><span class="color-swatch" style="background:#0F6E56;display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px;"></span>teal</td>
+                  <td><code>#0F6E56</code></td>
+                  <td><code>bg-teal</code>, <code>text-teal</code>, <code>border-teal</code></td>
+                  <td>Warna brand utama, tombol primary, aksen</td>
+                </tr>
+                <tr>
+                  <td><span style="background:#E1F5EE;display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px;border:1px solid #ccc;"></span>teal-light</td>
+                  <td><code>#E1F5EE</code></td>
+                  <td><code>bg-teal-light</code></td>
+                  <td>Background badge, icon backdrop, hover fill</td>
+                </tr>
+                <tr>
+                  <td><span style="background:#085041;display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px;"></span>teal-dark</td>
+                  <td><code>#085041</code></td>
+                  <td><code>bg-teal-dark</code>, <code>hover:bg-teal-dark</code></td>
+                  <td>Hover state tombol, aksen lebih gelap</td>
+                </tr>
+                <tr>
+                  <td><span style="background:#BA7517;display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px;"></span>amber</td>
+                  <td><code>#BA7517</code></td>
+                  <td><code>bg-amber</code>, <code>text-amber</code></td>
+                  <td>Aksen sekunder, card business owner</td>
+                </tr>
+                <tr>
+                  <td><span style="background:#FAEEDA;display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px;border:1px solid #ccc;"></span>amber-light</td>
+                  <td><code>#FAEEDA</code></td>
+                  <td><code>bg-amber-light</code></td>
+                  <td>Background lembut amber</td>
+                </tr>
+                <tr>
+                  <td><span style="background:#FAF8F3;display:inline-block;width:14px;height:14px;border-radius:3px;vertical-align:middle;margin-right:6px;border:1px solid #ccc;"></span>cream</td>
+                  <td><code>#FAF8F3</code></td>
+                  <td><code>bg-cream</code></td>
+                  <td>Background halaman, section fill alternating</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Custom Shadows</h3>
+          <p>Selalu gunakan shadow warm — jangan pakai <code>shadow-md</code> atau <code>shadow-lg</code> bawaan Tailwind.</p>
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Token</th><th>CSS Value</th><th>Penggunaan</th></tr></thead>
+              <tbody>
+                <tr><td><code>shadow-warm-sm</code></td><td><code>0 2px 12px rgba(15, 110, 86, 0.06)</code></td><td>Card default</td></tr>
+                <tr><td><code>shadow-warm</code></td><td><code>0 4px 24px rgba(15, 110, 86, 0.08)</code></td><td>Card elevated</td></tr>
+                <tr><td><code>shadow-warm-md</code></td><td><code>0 8px 40px rgba(15, 110, 86, 0.12)</code></td><td>Card hover state</td></tr>
+                <tr><td><code>shadow-warm-lg</code></td><td><code>0 16px 60px rgba(15, 110, 86, 0.16)</code></td><td>Modal, dropdown</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <h3>Animasi</h3>
+          <p>Dua sistem animasi digunakan secara bersamaan:</p>
+          <ul>
+            <li><strong>Scroll reveal</strong>: class <code>.reveal</code> + <code>.reveal.visible</code> (diaktifkan oleh IntersectionObserver) — digunakan di semua section kecuali Hero.</li>
+            <li><strong>Tailwind animation classes</strong>: <code>animate-fade-in</code>, <code>animate-fade-in-up</code>, <code>animate-float</code> — digunakan di Hero section.</li>
+          </ul>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">css</span></div>
+            <pre><code class="language-css">/* globals.css — reveal animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease-out, transform 0.6s ease-out;
+}
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+.reveal-delay-6 { transition-delay: 0.6s; }</code></pre>
+          </div>
+        </section>
+
+        <!-- Running Locally -->
+        <section id="running-locally">
+          <h2>Running Locally</h2>
+          <p>Pastikan Node.js versi 18+ dan npm versi 9+ sudah terinstall sebelum memulai.</p>
+
+          <h3>Langkah-langkah</h3>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-num">1</div>
+              <div class="step-body">
+                <div class="step-title">Install dependencies</div>
+                <div class="code-block">
+                  <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                  <pre><code class="language-bash">cd web/frontend
+npm install</code></pre>
+                </div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">2</div>
+              <div class="step-body">
+                <div class="step-title">Setup environment variables</div>
+                <div class="code-block">
+                  <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                  <pre><code class="language-bash">cp .env.example .env.local
+# Edit .env.local dan isi nilai yang sesuai</code></pre>
+                </div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">3</div>
+              <div class="step-body">
+                <div class="step-title">Jalankan dev server</div>
+                <div class="code-block">
+                  <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                  <pre><code class="language-bash">npm run dev
+# Buka http://localhost:3000
+# Catatan: jika port 3000 sibuk, Next.js otomatis pindah ke 3001</code></pre>
+                </div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">4</div>
+              <div class="step-body">
+                <div class="step-title">Build untuk production</div>
+                <div class="code-block">
+                  <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                  <pre><code class="language-bash">npm run build</code></pre>
+                </div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">5</div>
+              <div class="step-body">
+                <div class="step-title">Type check (wajib sebelum commit)</div>
+                <div class="code-block">
+                  <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                  <pre><code class="language-bash">npx tsc --noEmit</code></pre>
+                </div>
+              </div>
+            </div>
+            <div class="step">
+              <div class="step-num">6</div>
+              <div class="step-body">
+                <div class="step-title">Lint</div>
+                <div class="code-block">
+                  <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+                  <pre><code class="language-bash">npm run lint</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Edit Guide -->
+        <section id="edit-guide">
+          <h2>Mau Edit Apa?</h2>
+          <p>Panduan cepat untuk menemukan file yang tepat berdasarkan tujuan perubahan.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead>
+                <tr>
+                  <th>Tujuan</th>
+                  <th>File yang Diedit</th>
+                  <th>Catatan</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td>Edit landing page hero</td>
+                  <td>
+                    <code>app/page.tsx</code><br>
+                    <code>components/HeroSection.tsx</code>
+                  </td>
+                  <td>Semua komponen section di-import dan disusun di <code>page.tsx</code></td>
+                </tr>
+                <tr>
+                  <td>Edit navbar</td>
+                  <td><code>components/Navbar.tsx</code></td>
+                  <td>Mobile drawer dan nav links juga ada di file yang sama</td>
+                </tr>
+                <tr>
+                  <td>Edit warna / font brand</td>
+                  <td><code>tailwind.config.ts</code></td>
+                  <td>Jangan hardcode hex di className — gunakan token yang ada</td>
+                </tr>
+                <tr>
+                  <td>Edit dashboard guide</td>
+                  <td><code>app/dashboard/guide/page.tsx</code></td>
+                  <td>Gunakan <code>Promise.allSettled</code> untuk fetch data paralel (stats, poin, kunjungan)</td>
+                </tr>
+                <tr>
+                  <td>Edit form daftar usaha</td>
+                  <td><code>app/dashboard/business/create/page.tsx</code></td>
+                  <td>4 langkah: Info Usaha → Kontak &amp; Lokasi → Pengaturan Poin → Review &amp; Submit</td>
+                </tr>
+                <tr>
+                  <td>Edit QR scanner</td>
+                  <td><code>app/dashboard/guide/scan/page.tsx</code></td>
+                  <td>Gunakan BarcodeDetector API dengan interval 300ms. Pastikan fallback untuk browser yang tidak support.</td>
+                </tr>
+                <tr>
+                  <td>Edit API calls</td>
+                  <td><code>lib/api.ts</code></td>
+                  <td>Tambah method baru ke service helper object yang sesuai (<code>visitService</code>, <code>pointService</code>, dll)</td>
+                </tr>
+                <tr>
+                  <td>Edit global styles</td>
+                  <td><code>app/globals.css</code></td>
+                  <td>Berisi Tailwind directives dan definisi class <code>.reveal</code> untuk animasi scroll</td>
+                </tr>
+                <tr>
+                  <td>Tambah halaman baru</td>
+                  <td>Buat <code>app/[path]/page.tsx</code></td>
+                  <td>Tambahkan <code>"use client"</code> di baris pertama jika halaman menggunakan hooks atau event handler</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="callout callout-info">
+            <div class="callout-icon">ℹ️</div>
+            <div>
+              <strong>Urutan komponen di landing page</strong><br>
+              <code>Navbar → HeroSection → HowItWorks → Features → ForWho → Pricing → CTASection → Footer</code><br>
+              Background section bergantian: cream → white → cream → white → cream → teal → navy
+            </div>
+          </div>
+        </section>
+
+        <!-- Page Footer Navigation -->
+        <div class="page-nav">
+          <a href="../api/visit.html" class="page-nav-link page-nav-prev">
+            <span class="page-nav-dir">← Sebelumnya</span>
+            <span class="page-nav-title">Visit Service</span>
+          </a>
+          <a href="components.html" class="page-nav-link page-nav-next">
+            <span class="page-nav-dir">Berikutnya →</span>
+            <span class="page-nav-title">Components</span>
+          </a>
+        </div>
+
+      </div>
+    </main>
+    <aside class="right-sidebar" id="rightSidebar">
+      <div class="right-sidebar-title">On this page</div>
+      <nav class="right-sidebar-nav" id="rightSidebarNav"></nav>
+    </aside>
+  </div>
+  <div class="chat-widget" id="chatWidget">
+    <button class="chat-fab" id="chatFab">💬</button>
+    <div class="chat-panel" id="chatPanel">
+      <div class="chat-header">
+        <div class="chat-header-icon">🤖</div>
+        <div><div class="chat-header-title">Docs Assistant</div><div class="chat-header-sub">OpenRouter AI</div></div>
+        <div class="chat-header-actions">
+          <button class="chat-btn-sm" id="chatClear">🗑</button>
+          <button class="chat-btn-sm" id="chatClose">✕</button>
+        </div>
+      </div>
+      <div class="chat-api-key-prompt" style="display:none;flex-direction:column;gap:12px;padding:20px;">
+        <p>Masukkan Gemini API Key.<br><a href="https://aistudio.google.com/app/apikey" target="_blank">Dapatkan gratis →</a></p>
+        <input type="password" class="chat-api-input" id="apiKeyInput" placeholder="AIza...">
+        <button class="chat-save-key-btn" id="saveApiKey">Simpan &amp; Aktifkan</button>
+      </div>
+      <div class="chat-main-ui" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="quick-actions" id="quickActions">
+          <button class="quick-action-btn" data-prompt="Cara tambah halaman baru?">Tambah halaman baru?</button>
+          <button class="quick-action-btn" data-prompt="Dimana konfigurasi API URL?">Konfigurasi API URL?</button>
+          <button class="quick-action-btn" data-prompt="Bagaimana auth token disimpan?">Auth token disimpan?</button>
+          <button class="quick-action-btn" data-prompt="Cara edit tampilan landing page?">Edit landing page?</button>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" class="chat-text-input" id="chatInput" placeholder="Tanya tentang MaiMelali...">
+          <button class="chat-send-btn" id="chatSend">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>
