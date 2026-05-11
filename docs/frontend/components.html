@@ -1,0 +1,819 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-context" content="Frontend Components Documentation">
+  <title>Components — MaiMelali Docs</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+  <nav class="navbar">
+    <button class="icon-btn sidebar-toggle" id="sidebarToggle">☰</button>
+    <a href="../index.html" class="navbar-brand"><div class="logo-mark">M</div><div><div>MaiMelali</div><div class="brand-sub">Documentation</div></div></a>
+    <div class="navbar-search"><button class="search-trigger" id="searchTrigger"><span class="search-icon">🔍</span><span>Cari dokumentasi...</span><span class="search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span></button></div>
+    <div class="navbar-actions"><button class="icon-btn" id="themeToggle">🌙</button></div>
+  </nav>
+
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-modal">
+      <div class="search-input-wrapper"><span class="search-icon">🔍</span><input type="text" class="search-input" id="searchInput" placeholder="Cari..."></div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-footer"><span><kbd>↑</kbd><kbd>↓</kbd> navigasi</span><span><kbd>↵</kbd> pilih</span><span><kbd>Esc</kbd> tutup</span></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><nav class="sidebar-nav" id="sidebarNav"></nav></aside>
+
+    <main class="content">
+      <div class="content-inner">
+
+        <!-- Breadcrumb -->
+        <div class="breadcrumb">
+          <a href="../index.html">Home</a>
+          <span class="breadcrumb-sep">›</span>
+          <a href="../frontend/overview.html">Frontend</a>
+          <span class="breadcrumb-sep">›</span>
+          <span>Components</span>
+        </div>
+
+        <!-- Page Header -->
+        <h1 class="page-title">Components</h1>
+        <p class="page-subtitle">Semua UI components untuk landing page dan dashboard. Semua components menggunakan Tailwind CSS + Plus Jakarta Sans font.</p>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <h2 class="section-title" id="landing-components">Landing Page Components</h2>
+
+        <!-- NAVBAR -->
+        <div class="card" id="navbar">
+          <div class="flex items-center gap-10 mb-16" style="margin-bottom:16px">
+            <h3 class="subsection-title mt-0 mb-0" style="margin:0">Navbar</h3>
+            <span class="text-mono text-muted text-sm">components/Navbar.tsx</span>
+          </div>
+          <p>Sticky navigation bar paling atas. Menggunakan <code>useEffect</code> untuk mendeteksi scroll dan mengubah background dari transparan ke <code>white/90</code> dengan efek blur. Dilengkapi mobile drawer yang slide dari kiri dengan animasi smooth. Logo diambil dari <code>public/Logo.png</code> menggunakan <code>next/image</code>.</p>
+
+          <p><strong>Fitur utama:</strong></p>
+          <ul>
+            <li>Scroll-aware background — transparan saat di atas, <code>bg-white/90 backdrop-blur-md</code> setelah scroll 10px</li>
+            <li>Mobile drawer dengan overlay gelap, menutup saat klik di luar atau tekan link</li>
+            <li>Active link highlighting berdasarkan <code>usePathname()</code> dari Next.js</li>
+            <li>CTA button "Daftar Gratis" yang link ke <code>/register</code></li>
+          </ul>
+
+          <p><strong>Props:</strong> tidak ada. Membaca route aktif via <code>usePathname()</code>.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Nav Item</th><th>Href</th><th>Keterangan</th></tr></thead>
+              <tbody>
+                <tr><td>Cara Kerja</td><td>#cara-kerja</td><td>Anchor ke HowItWorks section</td></tr>
+                <tr><td>Fitur</td><td>#fitur</td><td>Anchor ke Features section</td></tr>
+                <tr><td>Harga</td><td>#harga</td><td>Anchor ke Pricing section</td></tr>
+                <tr><td>Masuk</td><td>/login</td><td>Halaman login guide / pemilik usaha</td></tr>
+                <tr><td>Daftar Gratis</td><td>/register</td><td>CTA button utama, teal filled</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+            <pre><code class="language-tsx">// app/layout.tsx — penggunaan Navbar
+import Navbar from "@/components/Navbar"
+
+export default function RootLayout({ children }: { children: React.ReactNode }) {
+  return (
+    &lt;html lang="id"&gt;
+      &lt;body&gt;
+        &lt;Navbar /&gt;
+        {children}
+      &lt;/body&gt;
+    &lt;/html&gt;
+  )
+}</code></pre>
+          </div>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+            <pre><code class="language-tsx">// Scroll detection pattern di Navbar.tsx
+"use client"
+import { useEffect, useState } from "react"
+import { usePathname } from "next/navigation"
+import Image from "next/image"
+import Link from "next/link"
+
+export default function Navbar() {
+  const [scrolled, setScrolled] = useState(false)
+  const pathname = usePathname()
+
+  useEffect(() => {
+    const handleScroll = () =&gt; setScrolled(window.scrollY &gt; 10)
+    window.addEventListener("scroll", handleScroll)
+    return () =&gt; window.removeEventListener("scroll", handleScroll)
+  }, [])
+
+  return (
+    &lt;nav className={`fixed top-0 left-0 right-0 z-50 transition-all duration-300 ${
+      scrolled ? "bg-white/90 backdrop-blur-md shadow-warm-sm" : "bg-transparent"
+    }`}&gt;
+      &lt;div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 h-16 flex items-center gap-8"&gt;
+        &lt;Link href="/"&gt;
+          &lt;Image
+            src="/Logo.png"
+            alt="MaiMelali"
+            width={140}
+            height={93}
+            className="h-10 w-auto object-contain"
+            priority
+          /&gt;
+        &lt;/Link&gt;
+        {/* nav links & mobile drawer */}
+      &lt;/div&gt;
+    &lt;/nav&gt;
+  )
+}</code></pre>
+          </div>
+        </div>
+
+        <!-- HERO SECTION -->
+        <div class="card" id="hero">
+          <div class="flex items-center gap-10 mb-16" style="margin-bottom:16px">
+            <h3 class="subsection-title mt-0 mb-0" style="margin:0">HeroSection</h3>
+            <span class="text-mono text-muted text-sm">components/HeroSection.tsx</span>
+          </div>
+          <p>Hero dua kolom. Kolom kiri: headline utama, subtitle, dan dua CTA button. Kolom kanan: mockup dashboard card dengan floating stat badges (hanya tampil di <code>lg:</code> ke atas — <code>hidden lg:flex</code>). Background <code>bg-cream</code> (<code>#FAF8F3</code>).</p>
+          <p>Entrance animation menggunakan class Tailwind custom: <code>animate-fade-in-up</code> untuk headline dan subtitle, <code>animate-float</code> dan <code>animate-float-delayed</code> untuk floating badges di mockup.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Element</th><th>Class Animasi</th><th>Keterangan</th></tr></thead>
+              <tbody>
+                <tr><td>Badge "Platform #1"</td><td>animate-fade-in</td><td>Fade in 0.5s saat mount</td></tr>
+                <tr><td>Headline h1</td><td>animate-fade-in-up</td><td>Fade + slide up, delay 100ms</td></tr>
+                <tr><td>Subtitle</td><td>animate-fade-in-up</td><td>Delay 200ms</td></tr>
+                <tr><td>CTA buttons</td><td>animate-fade-in-up</td><td>Delay 300ms</td></tr>
+                <tr><td>Floating badge 1</td><td>animate-float</td><td>Float naik-turun 3.5s infinite</td></tr>
+                <tr><td>Floating badge 2</td><td>animate-float-delayed</td><td>Sama, delay 1s</td></tr>
+                <tr><td>Floating badge 3</td><td>animate-float-delayed-2</td><td>Sama, delay 2s</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p><strong>Props:</strong> tidak ada. Semua konten hardcoded.</p>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+            <pre><code class="language-tsx">// Struktur dua-kolom HeroSection.tsx
+"use client"
+import Image from "next/image"
+import Link from "next/link"
+
+export default function HeroSection() {
+  return (
+    &lt;section className="min-h-screen bg-cream flex items-center pt-16"&gt;
+      &lt;div className="max-w-7xl mx-auto px-4 sm:px-6 lg:px-8 py-20"&gt;
+        &lt;div className="grid grid-cols-1 lg:grid-cols-2 gap-12 lg:gap-16 items-center"&gt;
+
+          {/* Kolom Kiri */}
+          &lt;div&gt;
+            &lt;div className="inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-light border border-teal/20 mb-6 animate-fade-in"&gt;
+              &lt;span className="text-sm font-semibold text-teal"&gt;Platform Loyalty #1 untuk Bali&lt;/span&gt;
+            &lt;/div&gt;
+            &lt;h1 className="text-4xl sm:text-5xl xl:text-6xl font-extrabold leading-[1.1] tracking-tight animate-fade-in-up"&gt;
+              Ayo Jalan-Jalan,&lt;br /&gt;
+              &lt;span className="text-teal"&gt;Dapat Reward&lt;/span&gt;
+            &lt;/h1&gt;
+            &lt;p className="text-lg text-gray-500 mt-6 leading-relaxed animate-fade-in-up"&gt;
+              Platform loyalty point pertama di Bali untuk pemandu wisata dan pemilik usaha pariwisata lokal.
+            &lt;/p&gt;
+            &lt;div className="flex flex-col sm:flex-row gap-4 mt-8 animate-fade-in-up"&gt;
+              &lt;Link href="/register" className="px-7 py-3.5 bg-teal text-white font-bold rounded-full hover:bg-teal-dark active:scale-95 transition-all duration-200 shadow-warm hover:shadow-warm-md text-center"&gt;
+                Daftar Gratis Sekarang
+              &lt;/Link&gt;
+              &lt;Link href="#cara-kerja" className="px-7 py-3.5 border-2 border-teal text-teal font-bold rounded-full hover:bg-teal-light active:scale-95 transition-all duration-200 text-center"&gt;
+                Lihat Cara Kerja
+              &lt;/Link&gt;
+            &lt;/div&gt;
+          &lt;/div&gt;
+
+          {/* Kolom Kanan — hanya lg ke atas */}
+          &lt;div className="hidden lg:flex justify-center"&gt;
+            {/* Dashboard mockup card + floating badges */}
+          &lt;/div&gt;
+
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  )
+}</code></pre>
+          </div>
+        </div>
+
+        <!-- HOW IT WORKS -->
+        <div class="card" id="how-it-works">
+          <div class="flex items-center gap-10 mb-16" style="margin-bottom:16px">
+            <h3 class="subsection-title mt-0 mb-0" style="margin:0">HowItWorks</h3>
+            <span class="text-mono text-muted text-sm">components/HowItWorks.tsx</span>
+          </div>
+          <p>Section 3 langkah dengan kartu yang terhubung oleh garis putus-putus horizontal (hanya desktop). Menggunakan IntersectionObserver dengan class <code>.reveal</code> untuk animasi scroll. Background: <code>bg-white</code>. ID section: <code>cara-kerja</code>.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Langkah</th><th>Judul</th><th>Deskripsi</th></tr></thead>
+              <tbody>
+                <tr><td>1</td><td>Daftar &amp; Jelajahi</td><td>Buat akun guide, temukan usaha pariwisata lokal yang membuka penawaran reward</td></tr>
+                <tr><td>2</td><td>Scan QR Kunjungan</td><td>Bawa tamu ke usaha, scan QR code di lokasi — poin langsung masuk ke akun</td></tr>
+                <tr><td>3</td><td>Kumpulkan &amp; Tukarkan Poin</td><td>Akumulasi poin dari banyak usaha, tukar dengan reward pilihan</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <p>Menggunakan <code>useRef</code> + <code>useEffect</code> untuk scroll reveal. Pattern lengkap ada di bagian <a href="#reveal-animation">Scroll Reveal Animation</a>.</p>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+            <pre><code class="language-tsx">// Struktur card langkah di HowItWorks.tsx
+const steps = [
+  {
+    number: "01",
+    icon: MapPin,
+    title: "Daftar &amp; Jelajahi",
+    desc: "Buat akun guide, temukan usaha pariwisata lokal yang membuka penawaran reward.",
+  },
+  {
+    number: "02",
+    icon: QrCode,
+    title: "Scan QR Kunjungan",
+    desc: "Bawa tamu ke usaha, scan QR code di lokasi — poin langsung masuk ke akun.",
+  },
+  {
+    number: "03",
+    icon: Gift,
+    title: "Kumpulkan &amp; Tukarkan Poin",
+    desc: "Akumulasi poin dari banyak usaha, tukar dengan reward pilihan.",
+  },
+]
+
+// Render
+&lt;div className="grid grid-cols-1 md:grid-cols-3 gap-5 md:gap-6 relative"&gt;
+  {/* Garis putus-putus penghubung — hanya desktop */}
+  &lt;div className="hidden md:block absolute top-12 left-1/4 right-1/4 border-t-2 border-dashed border-teal/30" /&gt;
+  {steps.map((step, i) =&gt; (
+    &lt;div key={i} className={`reveal reveal-delay-${i + 1} group bg-white rounded-2xl p-6 border-2 border-transparent hover:border-teal/20 shadow-warm-sm hover:shadow-warm-md hover:-translate-y-1.5 transition-all duration-300`}&gt;
+      &lt;div className="w-10 h-10 rounded-xl bg-teal text-white font-bold flex items-center justify-center mb-4"&gt;{step.number}&lt;/div&gt;
+      &lt;step.icon className="w-6 h-6 text-teal mb-3" /&gt;
+      &lt;h3 className="text-lg font-bold mb-2"&gt;{step.title}&lt;/h3&gt;
+      &lt;p className="text-sm text-gray-500 leading-relaxed"&gt;{step.desc}&lt;/p&gt;
+    &lt;/div&gt;
+  ))}
+&lt;/div&gt;</code></pre>
+          </div>
+        </div>
+
+        <!-- FEATURES -->
+        <div class="card" id="features">
+          <div class="flex items-center gap-10 mb-16" style="margin-bottom:16px">
+            <h3 class="subsection-title mt-0 mb-0" style="margin:0">Features</h3>
+            <span class="text-mono text-muted text-sm">components/Features.tsx</span>
+          </div>
+          <p>Grid 6 kartu fitur, layout 3×2. Setiap kartu memiliki container icon (<code>bg-teal-light rounded-xl</code>), judul, dan deskripsi. Background section: <code>bg-cream</code>. ID section: <code>fitur</code>. Hover effect: lift + teal border glow.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Fitur</th><th>Icon (Lucide)</th><th>Deskripsi Singkat</th></tr></thead>
+              <tbody>
+                <tr><td>QR Scan Instan</td><td>QrCode</td><td>Scan QR di lokasi usaha, poin masuk dalam hitungan detik</td></tr>
+                <tr><td>Sistem Poin Transparan</td><td>BarChart3</td><td>Lihat semua riwayat earn &amp; redeem poin secara real-time</td></tr>
+                <tr><td>Integrasi Usaha Lokal</td><td>Store</td><td>Jaringan usaha pariwisata Bali yang terus berkembang</td></tr>
+                <tr><td>Dashboard Real-time</td><td>LayoutDashboard</td><td>Statistik kunjungan dan poin diperbarui otomatis</td></tr>
+                <tr><td>Reward Fleksibel</td><td>Gift</td><td>Tukar poin dengan reward sesuai keinginan guide</td></tr>
+                <tr><td>Anti-fraud Protection</td><td>Shield</td><td>Sistem deteksi duplicate scan dengan cooldown 1 jam</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+            <pre><code class="language-tsx">// Pola kartu di Features.tsx
+const features = [
+  { icon: QrCode, title: "QR Scan Instan", desc: "Scan QR di lokasi usaha, poin masuk dalam hitungan detik." },
+  { icon: BarChart3, title: "Sistem Poin Transparan", desc: "Lihat semua riwayat earn &amp; redeem poin secara real-time." },
+  { icon: Store, title: "Integrasi Usaha Lokal", desc: "Jaringan usaha pariwisata Bali yang terus berkembang." },
+  { icon: LayoutDashboard, title: "Dashboard Real-time", desc: "Statistik kunjungan dan poin diperbarui otomatis." },
+  { icon: Gift, title: "Reward Fleksibel", desc: "Tukar poin dengan reward sesuai keinginan guide." },
+  { icon: Shield, title: "Anti-fraud Protection", desc: "Sistem deteksi duplicate scan dengan cooldown 1 jam." },
+]
+
+// Kartu individual
+&lt;div className="group bg-white rounded-2xl p-6 border-2 border-transparent hover:border-teal/20 shadow-warm-sm hover:shadow-warm-md hover:-translate-y-1.5 transition-all duration-300"&gt;
+  &lt;div className="w-12 h-12 rounded-xl bg-teal-light flex items-center justify-center mb-4 group-hover:bg-teal/10 transition-colors"&gt;
+    &lt;feature.icon className="w-6 h-6 text-teal" /&gt;
+  &lt;/div&gt;
+  &lt;h3 className="text-lg font-bold mb-2"&gt;{feature.title}&lt;/h3&gt;
+  &lt;p className="text-sm text-gray-500 leading-relaxed"&gt;{feature.desc}&lt;/p&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+        </div>
+
+        <!-- FOR WHO -->
+        <div class="card" id="for-who">
+          <div class="flex items-center gap-10 mb-16" style="margin-bottom:16px">
+            <h3 class="subsection-title mt-0 mb-0" style="margin:0">ForWho</h3>
+            <span class="text-mono text-muted text-sm">components/ForWho.tsx</span>
+          </div>
+          <p>Dua kartu berdampingan: <strong>Pemandu Wisata (Guide)</strong> dan <strong>Pemilik Usaha</strong>. Masing-masing kartu menampilkan daftar benefit dengan checklist, dan CTA button berbeda — teal untuk guide, amber untuk pemilik usaha. Background: <code>bg-white</code>. Stack vertikal di mobile.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Kartu</th><th>CTA Button</th><th>Warna Accent</th><th>Benefit Utama</th></tr></thead>
+              <tbody>
+                <tr><td>Pemandu Wisata</td><td>Daftar sebagai Guide</td><td>teal</td><td>Earn poin setiap kunjungan, tukar dengan reward, pantau riwayat</td></tr>
+                <tr><td>Pemilik Usaha</td><td>Daftarkan Usaha Saya</td><td>amber</td><td>Tarik lebih banyak tamu via guide, pantau kunjungan, manage reward</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+            <pre><code class="language-tsx">// ForWho.tsx — dua kartu side by side
+&lt;div className="grid grid-cols-1 md:grid-cols-2 gap-6 md:gap-8"&gt;
+
+  {/* Kartu Guide */}
+  &lt;div className="relative bg-white rounded-3xl p-8 shadow-warm border border-gray-100 hover:shadow-warm-md hover:-translate-y-1 transition-all duration-300"&gt;
+    &lt;div className="w-14 h-14 rounded-2xl bg-teal-light flex items-center justify-center mb-6"&gt;
+      &lt;Compass className="w-7 h-7 text-teal" /&gt;
+    &lt;/div&gt;
+    &lt;h3 className="text-2xl font-bold mb-2"&gt;Pemandu Wisata&lt;/h3&gt;
+    &lt;p className="text-gray-500 mb-6"&gt;Jadikan setiap kunjungan bernilai lebih.&lt;/p&gt;
+    &lt;ul className="space-y-3 mb-8"&gt;
+      {guidePerks.map((perk, i) =&gt; (
+        &lt;li key={i} className="flex items-start gap-3"&gt;
+          &lt;CheckCircle2 className="w-5 h-5 text-teal mt-0.5 flex-shrink-0" /&gt;
+          &lt;span className="text-sm text-gray-600"&gt;{perk}&lt;/span&gt;
+        &lt;/li&gt;
+      ))}
+    &lt;/ul&gt;
+    &lt;Link href="/register?role=guide" className="px-7 py-3.5 bg-teal text-white font-bold rounded-full hover:bg-teal-dark active:scale-95 transition-all duration-200 shadow-warm hover:shadow-warm-md"&gt;
+      Daftar sebagai Guide
+    &lt;/Link&gt;
+  &lt;/div&gt;
+
+  {/* Kartu Pemilik Usaha */}
+  &lt;div className="relative bg-white rounded-3xl p-8 shadow-warm border border-gray-100 hover:shadow-warm-md hover:-translate-y-1 transition-all duration-300"&gt;
+    {/* ... struktur sama, CTA pakai bg-amber */}
+    &lt;Link href="/register?role=business_owner" className="px-5 py-2.5 bg-amber text-white font-bold rounded-full hover:bg-amber-700 active:scale-95 transition-all duration-200"&gt;
+      Daftarkan Usaha Saya
+    &lt;/Link&gt;
+  &lt;/div&gt;
+
+&lt;/div&gt;</code></pre>
+          </div>
+        </div>
+
+        <!-- PRICING -->
+        <div class="card" id="pricing">
+          <div class="flex items-center gap-10 mb-16" style="margin-bottom:16px">
+            <h3 class="subsection-title mt-0 mb-0" style="margin:0">Pricing</h3>
+            <span class="text-mono text-muted text-sm">components/Pricing.tsx</span>
+          </div>
+          <p>Dua kartu harga: tier <strong>Gratis</strong> untuk pemandu wisata (Rp 0/bulan) dan tier <strong>Usaha</strong> untuk pemilik usaha (mulai Rp 299.000/bulan). Kartu Usaha memiliki styling featured dengan border teal dan badge "3 Bulan Gratis". Background section: <code>bg-cream</code>. ID section: <code>harga</code>.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Tier</th><th>Harga</th><th>Target</th><th>Featured?</th></tr></thead>
+              <tbody>
+                <tr><td>Gratis</td><td>Rp 0 / bulan</td><td>Pemandu Wisata</td><td>❌</td></tr>
+                <tr><td>Usaha</td><td>Mulai Rp 299.000 / bulan</td><td>Pemilik Usaha</td><td>✅ badge + teal border</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+            <pre><code class="language-tsx">// Pricing.tsx — kartu featured Usaha
+&lt;div className="relative bg-white rounded-3xl p-8 shadow-warm border-2 border-teal hover:shadow-warm-md hover:-translate-y-1 transition-all duration-300"&gt;
+  {/* Badge featured */}
+  &lt;div className="absolute -top-3 left-1/2 -translate-x-1/2"&gt;
+    &lt;span className="px-4 py-1 bg-teal text-white text-sm font-bold rounded-full shadow-warm"&gt;
+      3 Bulan Gratis
+    &lt;/span&gt;
+  &lt;/div&gt;
+
+  &lt;h3 className="text-xl font-bold mb-1"&gt;Usaha&lt;/h3&gt;
+  &lt;p className="text-gray-500 text-sm mb-6"&gt;Untuk Pemilik Usaha Pariwisata&lt;/p&gt;
+
+  &lt;div className="mb-6"&gt;
+    &lt;span className="text-4xl font-extrabold"&gt;Rp 299.000&lt;/span&gt;
+    &lt;span className="text-gray-500 text-sm ml-2"&gt;/ bulan&lt;/span&gt;
+  &lt;/div&gt;
+
+  &lt;ul className="space-y-3 mb-8"&gt;
+    {businessFeatures.map((f, i) =&gt; (
+      &lt;li key={i} className="flex items-center gap-3"&gt;
+        &lt;CheckCircle2 className="w-5 h-5 text-teal flex-shrink-0" /&gt;
+        &lt;span className="text-sm text-gray-600"&gt;{f}&lt;/span&gt;
+      &lt;/li&gt;
+    ))}
+  &lt;/ul&gt;
+
+  &lt;Link href="/register?role=business_owner" className="block w-full text-center px-7 py-3.5 bg-teal text-white font-bold rounded-full hover:bg-teal-dark active:scale-95 transition-all duration-200 shadow-warm"&gt;
+    Mulai Coba Gratis
+  &lt;/Link&gt;
+&lt;/div&gt;</code></pre>
+          </div>
+        </div>
+
+        <!-- CTA SECTION -->
+        <div class="card" id="cta">
+          <div class="flex items-center gap-10 mb-16" style="margin-bottom:16px">
+            <h3 class="subsection-title mt-0 mb-0" style="margin:0">CTASection</h3>
+            <span class="text-mono text-muted text-sm">components/CTASection.tsx</span>
+          </div>
+          <p>Section lebar penuh dengan background teal solid (<code>style={{ background: "#0F6E56" }}</code>). Menampilkan heading besar, subtitle, dan dua tombol CTA. Teks putih di atas latar teal. Ada subtle SVG pattern overlay untuk texture. Menggunakan scroll reveal untuk animasi.</p>
+
+          <div class="alert alert-info">
+            <span class="alert-icon">ℹ️</span>
+            <span>Background <code>#0F6E56</code> di sini menggunakan <code>style</code> inline (bukan <code>bg-teal</code> Tailwind) karena dibutuhkan untuk override full-bleed section. Ini termasuk pengecualian yang diizinkan per CLAUDE.md.</span>
+          </div>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+            <pre><code class="language-tsx">// CTASection.tsx
+"use client"
+import { useRef, useEffect } from "react"
+import Link from "next/link"
+
+export default function CTASection() {
+  const sectionRef = useRef&lt;HTMLElement&gt;(null)
+
+  useEffect(() =&gt; {
+    const observer = new IntersectionObserver(entries =&gt; {
+      entries.forEach(entry =&gt; {
+        if (entry.isIntersecting) {
+          entry.target.querySelectorAll(".reveal").forEach(el =&gt; el.classList.add("visible"))
+        }
+      })
+    }, { threshold: 0.15 })
+    if (sectionRef.current) observer.observe(sectionRef.current)
+    return () =&gt; observer.disconnect()
+  }, [])
+
+  return (
+    &lt;section ref={sectionRef} style={{ background: "#0F6E56" }} className="py-20 md:py-28"&gt;
+      &lt;div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 text-center"&gt;
+        &lt;h2 className="reveal text-3xl md:text-4xl lg:text-5xl font-extrabold text-white leading-tight mb-6"&gt;
+          Siap Mulai Perjalanan Reward Anda?
+        &lt;/h2&gt;
+        &lt;p className="reveal reveal-delay-1 text-lg text-white/80 mb-10"&gt;
+          Bergabung dengan ribuan guide dan usaha pariwisata Bali di MaiMelali.
+        &lt;/p&gt;
+        &lt;div className="reveal reveal-delay-2 flex flex-col sm:flex-row gap-4 justify-center"&gt;
+          &lt;Link href="/register" className="px-8 py-4 bg-white text-teal font-bold rounded-full hover:bg-cream active:scale-95 transition-all duration-200 shadow-warm-lg"&gt;
+            Daftar Gratis Sekarang
+          &lt;/Link&gt;
+          &lt;Link href="#cara-kerja" className="px-8 py-4 border-2 border-white/60 text-white font-bold rounded-full hover:bg-white/10 active:scale-95 transition-all duration-200"&gt;
+            Pelajari Lebih Lanjut
+          &lt;/Link&gt;
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/section&gt;
+  )
+}</code></pre>
+          </div>
+        </div>
+
+        <!-- FOOTER -->
+        <div class="card" id="footer">
+          <div class="flex items-center gap-10 mb-16" style="margin-bottom:16px">
+            <h3 class="subsection-title mt-0 mb-0" style="margin:0">Footer</h3>
+            <span class="text-mono text-muted text-sm">components/Footer.tsx</span>
+          </div>
+          <p>Footer dark navy (<code>style={{ background: "#0A1628" }}</code>). Grid 4 kolom di desktop: logo + tagline, link "Untuk Guide", link "Untuk Usaha", link "Kontak". Di bawah: copyright bar dengan horizontal divider. Semua teks putih/abu-abu di atas latar gelap.</p>
+
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Kolom</th><th>Isi</th></tr></thead>
+              <tbody>
+                <tr><td>Kolom 1</td><td>Logo MaiMelali + tagline "Ayo Jalan-Jalan, Dapat Reward" + deskripsi singkat platform</td></tr>
+                <tr><td>Untuk Guide</td><td>Cara Kerja, Fitur, Penawaran, Daftar Guide</td></tr>
+                <tr><td>Untuk Usaha</td><td>Daftar Usaha, Harga, Kelola Guide, Laporan</td></tr>
+                <tr><td>Kontak</td><td>halo@maimelali.com, IG @maimelali, WhatsApp support</td></tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+            <pre><code class="language-tsx">// Footer.tsx — struktur utama
+"use client"
+import Image from "next/image"
+import Link from "next/link"
+
+export default function Footer() {
+  return (
+    &lt;footer style={{ background: "#0A1628" }} className="text-white"&gt;
+      &lt;div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8 py-16"&gt;
+        &lt;div className="grid grid-cols-1 sm:grid-cols-2 lg:grid-cols-4 gap-10"&gt;
+
+          {/* Kolom Logo */}
+          &lt;div className="lg:col-span-1"&gt;
+            &lt;Image src="/Logo.png" alt="MaiMelali" width={120} height={80} className="h-9 w-auto object-contain mb-4" /&gt;
+            &lt;p className="text-sm text-white/60 leading-relaxed"&gt;
+              Platform loyalty point pertama di Bali untuk ekosistem pariwisata lokal.
+            &lt;/p&gt;
+          &lt;/div&gt;
+
+          {/* Kolom Links */}
+          {footerLinks.map((col) =&gt; (
+            &lt;div key={col.title}&gt;
+              &lt;h4 className="text-sm font-semibold uppercase tracking-wider text-white/40 mb-4"&gt;{col.title}&lt;/h4&gt;
+              &lt;ul className="space-y-2"&gt;
+                {col.links.map((link) =&gt; (
+                  &lt;li key={link.label}&gt;
+                    &lt;Link href={link.href} className="text-sm text-white/70 hover:text-white transition-colors"&gt;
+                      {link.label}
+                    &lt;/Link&gt;
+                  &lt;/li&gt;
+                ))}
+              &lt;/ul&gt;
+            &lt;/div&gt;
+          ))}
+
+        &lt;/div&gt;
+
+        {/* Copyright bar */}
+        &lt;div className="mt-12 pt-8 border-t border-white/10 text-center text-sm text-white/40"&gt;
+          © {new Date().getFullYear()} MaiMelali. Hak cipta dilindungi.
+        &lt;/div&gt;
+      &lt;/div&gt;
+    &lt;/footer&gt;
+  )
+}</code></pre>
+          </div>
+        </div>
+
+        <!-- ═══════════════════════════════════════════════════════════ -->
+        <h2 class="section-title" id="shared-patterns">Shared Patterns</h2>
+
+        <!-- REVEAL ANIMATION -->
+        <div class="card" id="reveal-animation">
+          <div class="flex items-center gap-10 mb-16" style="margin-bottom:16px">
+            <h3 class="subsection-title mt-0 mb-0" style="margin:0">Scroll Reveal Animation</h3>
+            <span class="text-mono text-muted text-sm">app/globals.css</span>
+          </div>
+          <p>Sistem animasi scroll yang digunakan di semua section (kecuali Hero). Element dimulai tersembunyi (<code>opacity-0</code>, <code>translateY 24px</code>) dan muncul saat masuk viewport. Diimplementasi dengan IntersectionObserver di setiap section component.</p>
+
+          <p><strong>CSS di globals.css:</strong></p>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">css</span></div>
+            <pre><code class="language-css">/* app/globals.css — Reveal animation */
+.reveal {
+  opacity: 0;
+  transform: translateY(24px);
+  transition: opacity 0.6s ease, transform 0.6s ease;
+}
+
+.reveal.visible {
+  opacity: 1;
+  transform: translateY(0);
+}
+
+.reveal-delay-1 { transition-delay: 0.1s; }
+.reveal-delay-2 { transition-delay: 0.2s; }
+.reveal-delay-3 { transition-delay: 0.3s; }
+.reveal-delay-4 { transition-delay: 0.4s; }
+.reveal-delay-5 { transition-delay: 0.5s; }
+.reveal-delay-6 { transition-delay: 0.6s; }</code></pre>
+          </div>
+
+          <p><strong>Pattern IntersectionObserver (digunakan di setiap section):</strong></p>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+            <pre><code class="language-tsx">// Pattern standar untuk setiap section yang pakai reveal
+"use client"
+import { useRef, useEffect } from "react"
+
+export default function SomeSection() {
+  const sectionRef = useRef&lt;HTMLElement&gt;(null)
+
+  useEffect(() =&gt; {
+    const observer = new IntersectionObserver(
+      (entries) =&gt; {
+        entries.forEach((entry) =&gt; {
+          if (entry.isIntersecting) {
+            entry.target.querySelectorAll(".reveal").forEach((el) =&gt; {
+              el.classList.add("visible")
+            })
+          }
+        })
+      },
+      { threshold: 0.15 }
+    )
+    if (sectionRef.current) observer.observe(sectionRef.current)
+    return () =&gt; observer.disconnect()
+  }, [])
+
+  return (
+    &lt;section ref={sectionRef} id="section-id" className="py-20 md:py-28 bg-white"&gt;
+      &lt;div className="max-w-6xl mx-auto px-4 sm:px-6 lg:px-8"&gt;
+
+        {/* Header block */}
+        &lt;div className="text-center max-w-2xl mx-auto mb-14 md:mb-16"&gt;
+          &lt;div className="reveal inline-flex items-center gap-2 px-4 py-1.5 rounded-full bg-teal-light border border-teal/20 mb-5"&gt;
+            &lt;span className="text-sm font-semibold text-teal"&gt;Label Section&lt;/span&gt;
+          &lt;/div&gt;
+          &lt;h2 className="reveal reveal-delay-1 text-3xl md:text-4xl lg:text-5xl font-extrabold leading-tight"&gt;
+            Judul Section
+          &lt;/h2&gt;
+          &lt;p className="reveal reveal-delay-2 text-lg text-gray-500 mt-4"&gt;
+            Subtitle section.
+          &lt;/p&gt;
+        &lt;/div&gt;
+
+        {/* Content dengan class reveal */}
+        &lt;div className="reveal reveal-delay-3"&gt;
+          {/* ... content ... */}
+        &lt;/div&gt;
+
+      &lt;/div&gt;
+    &lt;/section&gt;
+  )
+}</code></pre>
+          </div>
+
+          <div class="table-wrapper">
+            <table>
+              <thead><tr><th>Section</th><th>Menggunakan Reveal</th></tr></thead>
+              <tbody>
+                <tr><td>HeroSection</td><td>❌ — Pakai Tailwind <code>animate-fade-in-up</code></td></tr>
+                <tr><td>HowItWorks</td><td>✅</td></tr>
+                <tr><td>Features</td><td>✅</td></tr>
+                <tr><td>ForWho</td><td>✅</td></tr>
+                <tr><td>Pricing</td><td>✅</td></tr>
+                <tr><td>CTASection</td><td>✅</td></tr>
+              </tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- LOADING SKELETON -->
+        <div class="card" id="loading-skeleton">
+          <div class="flex items-center gap-10 mb-16" style="margin-bottom:16px">
+            <h3 class="subsection-title mt-0 mb-0" style="margin:0">Loading Skeleton Pattern</h3>
+            <span class="text-mono text-muted text-sm">dashboard pages</span>
+          </div>
+          <p>Pola loading state yang digunakan di halaman dashboard saat data sedang di-fetch. Menggunakan Tailwind <code>animate-pulse</code> dengan blok abu-abu sebagai placeholder. Menggantikan kartu statistik dan baris tabel sebelum data tersedia.</p>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+            <pre><code class="language-tsx">// Skeleton kartu statistik — dipakai di dashboard/guide/page.tsx
+function StatSkeleton() {
+  return (
+    &lt;div className="bg-white rounded-2xl p-5 shadow-warm-sm animate-pulse"&gt;
+      &lt;div className="h-4 w-24 bg-gray-200 rounded mb-3" /&gt;
+      &lt;div className="h-8 w-16 bg-gray-200 rounded" /&gt;
+    &lt;/div&gt;
+  )
+}
+
+// Skeleton baris tabel transaksi
+function RowSkeleton() {
+  return (
+    &lt;div className="flex items-center gap-4 py-3 animate-pulse"&gt;
+      &lt;div className="w-8 h-8 rounded-full bg-gray-200 flex-shrink-0" /&gt;
+      &lt;div className="flex-1 space-y-2"&gt;
+        &lt;div className="h-3.5 w-1/3 bg-gray-200 rounded" /&gt;
+        &lt;div className="h-3 w-1/4 bg-gray-200 rounded" /&gt;
+      &lt;/div&gt;
+      &lt;div className="h-4 w-16 bg-gray-200 rounded" /&gt;
+    &lt;/div&gt;
+  )
+}
+
+// Penggunaan
+{loading ? (
+  &lt;div className="grid grid-cols-3 gap-5"&gt;
+    &lt;StatSkeleton /&gt;
+    &lt;StatSkeleton /&gt;
+    &lt;StatSkeleton /&gt;
+  &lt;/div&gt;
+) : (
+  &lt;div className="grid grid-cols-3 gap-5"&gt;
+    {/* ... real stat cards */}
+  &lt;/div&gt;
+)}</code></pre>
+          </div>
+        </div>
+
+        <!-- EMPTY STATE -->
+        <div class="card" id="empty-state">
+          <div class="flex items-center gap-10 mb-16" style="margin-bottom:16px">
+            <h3 class="subsection-title mt-0 mb-0" style="margin:0">Empty State Pattern</h3>
+            <span class="text-mono text-muted text-sm">dashboard pages</span>
+          </div>
+          <p>Tampilan saat data kosong (belum ada transaksi, belum ada usaha, dsb). Menggunakan icon besar, judul, deskripsi, dan tombol CTA. Centered di container dengan padding vertikal yang cukup agar tidak terasa kosong.</p>
+
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+            <pre><code class="language-tsx">// Empty state standar — dipakai di riwayat transaksi, daftar penawaran, dll.
+function EmptyState({
+  icon: Icon,
+  title,
+  description,
+  ctaLabel,
+  ctaHref,
+}: {
+  icon: React.ElementType
+  title: string
+  description: string
+  ctaLabel?: string
+  ctaHref?: string
+}) {
+  return (
+    &lt;div className="flex flex-col items-center justify-center py-16 text-center"&gt;
+      &lt;div className="w-16 h-16 rounded-2xl bg-teal-light flex items-center justify-center mb-4"&gt;
+        &lt;Icon className="w-8 h-8 text-teal" /&gt;
+      &lt;/div&gt;
+      &lt;h3 className="text-lg font-bold text-gray-800 mb-2"&gt;{title}&lt;/h3&gt;
+      &lt;p className="text-sm text-gray-500 max-w-xs leading-relaxed mb-6"&gt;{description}&lt;/p&gt;
+      {ctaLabel &amp;&amp; ctaHref &amp;&amp; (
+        &lt;Link href={ctaHref} className="px-6 py-2.5 bg-teal text-white font-bold rounded-full hover:bg-teal-dark transition-colors text-sm"&gt;
+          {ctaLabel}
+        &lt;/Link&gt;
+      )}
+    &lt;/div&gt;
+  )
+}
+
+// Contoh penggunaan
+&lt;EmptyState
+  icon={Receipt}
+  title="Belum ada transaksi"
+  description="Scan QR code di usaha pariwisata untuk mulai mengumpulkan poin."
+  ctaLabel="Scan QR Sekarang"
+  ctaHref="/dashboard/guide/scan"
+/&gt;</code></pre>
+          </div>
+        </div>
+
+        <!-- Page Footer -->
+        <div class="page-footer">
+          <div class="footer-nav">
+            <a href="overview.html" class="footer-nav-item">
+              <span class="footer-nav-label">← Sebelumnya</span>
+              <span class="footer-nav-title">Frontend Overview</span>
+            </a>
+          </div>
+          <span class="footer-copy">MaiMelali Docs</span>
+          <div class="footer-nav">
+            <a href="pages.html" class="footer-nav-item" style="text-align:right">
+              <span class="footer-nav-label">Berikutnya →</span>
+              <span class="footer-nav-title">Pages &amp; Routes</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <aside class="right-sidebar" id="rightSidebar">
+      <div class="right-sidebar-title">On this page</div>
+      <nav class="right-sidebar-nav" id="rightSidebarNav"></nav>
+    </aside>
+  </div>
+
+  <!-- AI Chat Widget -->
+  <div class="chat-widget" id="chatWidget">
+    <button class="chat-fab" id="chatFab">💬</button>
+    <div class="chat-panel" id="chatPanel">
+      <div class="chat-header">
+        <div class="chat-header-icon">🤖</div>
+        <div><div class="chat-header-title">Docs Assistant</div><div class="chat-header-sub">OpenRouter AI</div></div>
+        <div class="chat-header-actions"><button class="chat-btn-sm" id="chatClear">🗑</button><button class="chat-btn-sm" id="chatClose">✕</button></div>
+      </div>
+      <div class="chat-api-key-prompt" style="display:none;flex-direction:column;gap:12px;padding:20px;">
+        <p>Masukkan Gemini API Key untuk mengaktifkan Docs Assistant.<br><a href="https://aistudio.google.com/app/apikey" target="_blank">Dapatkan gratis →</a></p>
+        <input type="password" class="chat-api-input" id="apiKeyInput" placeholder="AIza...">
+        <button class="chat-save-key-btn" id="saveApiKey">Simpan</button>
+      </div>
+      <div class="chat-main-ui" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="quick-actions" id="quickActions">
+          <button class="quick-action-btn">Props Navbar component?</button>
+          <button class="quick-action-btn">Cara tambah section baru?</button>
+          <button class="quick-action-btn">Bagaimana reveal animation bekerja?</button>
+          <button class="quick-action-btn">Dimana edit warna brand?</button>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" class="chat-text-input" id="chatInput" placeholder="Tanya tentang components...">
+          <button class="chat-send-btn" id="chatSend">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

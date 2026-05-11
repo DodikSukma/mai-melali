@@ -1,0 +1,599 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-context" content="Business Service API Documentation — Port 8003">
+  <title>Business Service — MaiMelali Docs</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+<nav class="navbar">
+  <button class="icon-btn sidebar-toggle" id="sidebarToggle">☰</button>
+  <a href="../index.html" class="navbar-brand">
+    <div class="logo-mark">M</div>
+    <div><div>MaiMelali</div><div class="brand-sub">Documentation</div></div>
+  </a>
+  <div class="navbar-search">
+    <button class="search-trigger" id="searchTrigger">
+      <span class="search-icon">🔍</span><span>Cari dokumentasi...</span>
+      <span class="search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
+    </button>
+  </div>
+  <div class="navbar-actions">
+    <button class="icon-btn" id="themeToggle" title="Toggle theme">🌙</button>
+  </div>
+</nav>
+
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-modal">
+    <div class="search-input-wrapper">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Cari endpoint, halaman, tabel...">
+    </div>
+    <div class="search-results" id="searchResults"></div>
+    <div class="search-footer">
+      <span><kbd>↑</kbd><kbd>↓</kbd> navigasi</span><span><kbd>↵</kbd> buka</span><span><kbd>Esc</kbd> tutup</span>
+    </div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><nav class="sidebar-nav" id="sidebarNav"></nav></aside>
+
+  <main class="content">
+    <div class="content-inner">
+
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a><span class="breadcrumb-sep">/</span>
+        <span>API Reference</span><span class="breadcrumb-sep">/</span>
+        <span>Business Service</span>
+      </div>
+
+      <h1 class="page-title">Business Service</h1>
+      <p class="page-subtitle">Pendaftaran usaha, pengelolaan reward &amp; offer, dan manajemen guide-business links. Base URL: <code>http://localhost:8003/api/v1</code></p>
+
+      <!-- OVERVIEW -->
+      <h2 class="section-title" id="overview">Overview</h2>
+      <div class="base-url-box">
+        <span class="base-url-label">Base URL</span>
+        <span class="base-url-value">http://localhost:8003/api/v1</span>
+      </div>
+      <p>Business Service mengelola semua data terkait usaha pariwisata di Bali dan hubungannya dengan guide.</p>
+      <div class="card-grid" style="grid-template-columns:repeat(2,1fr);margin:16px 0;">
+        <div class="card"><strong>businesses</strong><p class="text-sm text-secondary" style="margin:4px 0 0">Data usaha (spa, restoran, aktivitas, oleh-oleh, transport)</p></div>
+        <div class="card"><strong>rewards</strong><p class="text-sm text-secondary" style="margin:4px 0 0">Hadiah yang bisa ditukar guide dengan poin</p></div>
+        <div class="card"><strong>offers</strong><p class="text-sm text-secondary" style="margin:4px 0 0">Penawaran ke guide (berbasis kunjungan, poin, atau keduanya)</p></div>
+        <div class="card"><strong>guide_business_links</strong><p class="text-sm text-secondary" style="margin:4px 0 0">Hubungan many-to-many guide ↔ usaha</p></div>
+      </div>
+
+      <!-- OFFER TYPES -->
+      <h2 class="section-title" id="offer-types">Tipe Offer</h2>
+      <div class="card-grid" style="grid-template-columns:repeat(3,1fr);">
+        <div class="card" style="border-color:var(--accent-border)">
+          <div style="font-size:20px;margin-bottom:8px">🏆</div>
+          <strong>visits</strong>
+          <p class="text-sm" style="margin:6px 0 0">Guide dapat reward setelah X kunjungan.<br><em>Contoh: 10 kunjungan = free spa treatment</em></p>
+        </div>
+        <div class="card" style="border-color:var(--amber);background:var(--amber-light)">
+          <div style="font-size:20px;margin-bottom:8px">⭐</div>
+          <strong>points</strong>
+          <p class="text-sm" style="margin:6px 0 0">Guide redeem poin untuk reward.<br><em>Contoh: 500 poin = diskon 20%</em></p>
+        </div>
+        <div class="card" style="border-color:var(--blue-text);background:var(--blue-light)">
+          <div style="font-size:20px;margin-bottom:8px">🎯</div>
+          <strong>both</strong>
+          <p class="text-sm" style="margin:6px 0 0">Kombinasi kunjungan + poin.<br><em>Contoh: 5 kunjungan + 200 poin = hadiah spesial</em></p>
+        </div>
+      </div>
+
+      <!-- GUIDE-BUSINESS FLOW -->
+      <h2 class="section-title" id="guide-business-flow">Guide-Business Flow</h2>
+      <div class="flow-diagram">
+        <div class="flow-step">
+          <div class="flow-step-num">1</div>
+          <div class="flow-step-content">
+            <div class="flow-step-title">Business owner buat usaha</div>
+            <div class="flow-step-desc">POST /businesses → usaha terdaftar, bisa generate QR di Visit Service</div>
+          </div>
+        </div>
+        <div class="flow-connector">↓</div>
+        <div class="flow-step">
+          <div class="flow-step-num">2</div>
+          <div class="flow-step-content">
+            <div class="flow-step-title">Guide browse offers</div>
+            <div class="flow-step-desc">GET /offers?category=spa → lihat semua penawaran aktif</div>
+          </div>
+        </div>
+        <div class="flow-connector">↓</div>
+        <div class="flow-step">
+          <div class="flow-step-num">3</div>
+          <div class="flow-step-content">
+            <div class="flow-step-title">Guide join usaha</div>
+            <div class="flow-step-desc">POST /businesses/:id/join → INSERT INTO guide_business_links (status='active')</div>
+          </div>
+        </div>
+        <div class="flow-connector">↓</div>
+        <div class="flow-step">
+          <div class="flow-step-num">4</div>
+          <div class="flow-step-content">
+            <div class="flow-step-title">Guide bisa scan QR</div>
+            <div class="flow-step-desc">Visit Service cek guide_business_links (IsGuideActive) sebelum catat kunjungan</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- ENDPOINTS -->
+      <h2 class="section-title" id="endpoints">Endpoints</h2>
+
+      <!-- POST /businesses -->
+      <div class="endpoint-card" id="create">
+        <div class="endpoint-header">
+          <span class="badge badge-post">POST</span>
+          <span class="endpoint-path">/businesses</span>
+          <div class="endpoint-badges">
+            <span class="badge badge-auth">🔐 JWT</span>
+            <span class="badge badge-owner">business_owner</span>
+          </div>
+          <span class="endpoint-desc">Daftar usaha baru</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Membuat usaha baru. Hanya bisa dilakukan oleh user dengan role <code>business_owner</code>.</p>
+          <h3 class="subsection-title">Request Body</h3>
+          <div class="table-wrapper"><table>
+            <thead><tr><th>Field</th><th>Type</th><th>Wajib</th><th>Deskripsi</th></tr></thead>
+            <tbody>
+              <tr><td>name</td><td>string</td><td><span class="required-badge">required</span></td><td>Nama usaha (maks 255 karakter)</td></tr>
+              <tr><td>description</td><td>string</td><td><span class="required-badge">required</span></td><td>Deskripsi singkat usaha</td></tr>
+              <tr><td>category</td><td>string</td><td><span class="required-badge">required</span></td><td><code>spa</code> / <code>restaurant</code> / <code>activity</code> / <code>souvenir</code> / <code>transport</code></td></tr>
+              <tr><td>address</td><td>string</td><td><span class="required-badge">required</span></td><td>Alamat lengkap</td></tr>
+              <tr><td>city</td><td>string</td><td><span class="optional-badge">optional</span></td><td>Kota (default: "Bali")</td></tr>
+              <tr><td>phone</td><td>string</td><td><span class="required-badge">required</span></td><td>Nomor telepon (format: +62...)</td></tr>
+              <tr><td>website</td><td>string</td><td><span class="optional-badge">optional</span></td><td>URL website usaha</td></tr>
+              <tr><td>logo_url</td><td>string</td><td><span class="optional-badge">optional</span></td><td>URL logo usaha</td></tr>
+              <tr><td>points_per_visit</td><td>int</td><td><span class="optional-badge">optional</span></td><td>Poin per kunjungan (default: 100, range: 10-1000)</td></tr>
+              <tr><td>min_visits_for_redeem</td><td>int</td><td><span class="optional-badge">optional</span></td><td>Min kunjungan untuk redeem (default: 1, max: 50)</td></tr>
+            </tbody>
+          </table></div>
+          <h3 class="subsection-title">Response 201</h3>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">json</span></div>
+            <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "id": "7f9c1234-abcd-4ef5-8901-123456789012",
+    "owner_id": "550e8400-e29b-41d4-a716-446655440000",
+    "name": "Spa Dewata Bali",
+    "description": "Spa tradisional Bali dengan terapis berpengalaman",
+    "category": "spa",
+    "address": "Jl. Sunset Road No. 88, Kuta",
+    "city": "Bali",
+    "phone": "+628123456789",
+    "website": "https://spadewata.com",
+    "is_active": true,
+    "points_per_visit": 100,
+    "min_visits_for_redeem": 1,
+    "created_at": "2024-01-15T08:00:00Z"
+  }
+}</code></pre>
+          </div>
+          <button class="collapsible-toggle" data-target="curl-create">▸ cURL Example</button>
+          <div class="collapsible-content" id="curl-create">
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+              <pre><code class="language-bash">curl -X POST http://localhost:8003/api/v1/businesses \
+  -H "Authorization: Bearer eyJhbGci..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Spa Dewata Bali",
+    "description": "Spa tradisional Bali",
+    "category": "spa",
+    "address": "Jl. Sunset Road No. 88, Kuta",
+    "phone": "+628123456789",
+    "points_per_visit": 100
+  }'</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /businesses -->
+      <div class="endpoint-card" id="list">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/businesses</span>
+          <div class="endpoint-badges"><span class="badge badge-public">public</span></div>
+          <span class="endpoint-desc">Daftar semua usaha</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Daftar semua usaha yang aktif. Bisa difilter berdasarkan kategori dan kota.</p>
+          <h3 class="subsection-title">Query Parameters</h3>
+          <div class="table-wrapper"><table>
+            <thead><tr><th>Parameter</th><th>Type</th><th>Default</th><th>Deskripsi</th></tr></thead>
+            <tbody>
+              <tr><td>category</td><td>string</td><td>—</td><td>Filter: spa / restaurant / activity / souvenir / transport</td></tr>
+              <tr><td>city</td><td>string</td><td>—</td><td>Filter by kota</td></tr>
+              <tr><td>page</td><td>int</td><td>1</td><td>Nomor halaman</td></tr>
+              <tr><td>per_page</td><td>int</td><td>12</td><td>Item per halaman (max 100)</td></tr>
+            </tbody>
+          </table></div>
+          <h3 class="subsection-title">Response 200</h3>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">json</span></div>
+            <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "businesses": [
+      {
+        "id": "7f9c1234-abcd-4ef5-8901-123456789012",
+        "name": "Spa Dewata Bali",
+        "category": "spa",
+        "address": "Jl. Sunset Road No. 88, Kuta",
+        "phone": "+628123456789",
+        "is_active": true,
+        "active_offer_count": 2,
+        "guide_count": 15
+      }
+    ],
+    "pagination": {
+      "page": 1,
+      "per_page": 12,
+      "total": 47,
+      "total_pages": 4
+    }
+  }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /businesses/my -->
+      <div class="endpoint-card" id="my">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/businesses/my</span>
+          <div class="endpoint-badges">
+            <span class="badge badge-auth">🔐 JWT</span>
+            <span class="badge badge-owner">business_owner</span>
+          </div>
+          <span class="endpoint-desc">Usaha milik owner yang login</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Mengembalikan daftar usaha yang dimiliki oleh <code>business_owner</code> yang sedang login.</p>
+          <h3 class="subsection-title">Response 200</h3>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">json</span></div>
+            <pre><code class="language-json">{
+  "status": "success",
+  "data": [
+    {
+      "id": "7f9c1234-abcd-4ef5-8901-123456789012",
+      "name": "Spa Dewata Bali",
+      "category": "spa",
+      "guide_count": 15,
+      "total_visits_this_month": 87,
+      "pending_redemptions": 3,
+      "is_active": true
+    }
+  ]
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /businesses/:id -->
+      <div class="endpoint-card" id="get-one">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/businesses/:id</span>
+          <div class="endpoint-badges"><span class="badge badge-public">public</span></div>
+          <span class="endpoint-desc">Detail satu usaha</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Mengembalikan detail lengkap satu usaha berdasarkan ID, termasuk daftar offers aktif dan jumlah guide.</p>
+        </div>
+      </div>
+
+      <!-- PUT /businesses/:id -->
+      <div class="endpoint-card" id="update">
+        <div class="endpoint-header">
+          <span class="badge badge-put">PUT</span>
+          <span class="endpoint-path">/businesses/:id</span>
+          <div class="endpoint-badges">
+            <span class="badge badge-auth">🔐 JWT</span>
+            <span class="badge badge-owner">business_owner</span>
+          </div>
+          <span class="endpoint-desc">Update info usaha</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Update data usaha. Semua field opsional — hanya field yang dikirim yang akan diupdate. User harus punya usaha tersebut (ownership check).</p>
+          <h3 class="subsection-title">Response 200</h3>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">json</span></div>
+            <pre><code class="language-json">{
+  "status": "success",
+  "data": { "id": "7f9c1234...", "name": "Spa Dewata Bali Premium", "updated_at": "2024-01-20T10:00:00Z" }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- DELETE /businesses/:id -->
+      <div class="endpoint-card" id="delete">
+        <div class="endpoint-header">
+          <span class="badge badge-delete">DELETE</span>
+          <span class="endpoint-path">/businesses/:id</span>
+          <div class="endpoint-badges">
+            <span class="badge badge-auth">🔐 JWT</span>
+            <span class="badge badge-owner">business_owner</span>
+          </div>
+          <span class="endpoint-desc">Soft-delete usaha</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Menonaktifkan usaha (soft delete — sets <code>deleted_at</code>). QR code yang aktif akan dinonaktifkan otomatis. Response: <code>{"status":"success","message":"Usaha berhasil dihapus"}</code></p>
+        </div>
+      </div>
+
+      <!-- GET /businesses/:id/guides -->
+      <div class="endpoint-card" id="guides">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/businesses/:id/guides</span>
+          <div class="endpoint-badges">
+            <span class="badge badge-auth">🔐 JWT</span>
+            <span class="badge badge-owner">business_owner</span>
+          </div>
+          <span class="endpoint-desc">Daftar guide di usaha ini</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Daftar guide yang sudah bergabung (status = active) di usaha ini.</p>
+          <h3 class="subsection-title">Response 200</h3>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">json</span></div>
+            <pre><code class="language-json">{
+  "status": "success",
+  "data": [
+    {
+      "guide_id": "550e8400-e29b-41d4-a716-446655440000",
+      "guide_name": "Budi Santoso",
+      "photo_url": "https://cdn.maimelali.com/photos/budi.jpg",
+      "joined_at": "2024-01-10T08:00:00Z",
+      "total_visits": 23,
+      "total_points_earned": 2300,
+      "last_visit": "2024-01-19T14:30:00Z"
+    }
+  ]
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST /businesses/:id/join -->
+      <div class="endpoint-card" id="join">
+        <div class="endpoint-header">
+          <span class="badge badge-post">POST</span>
+          <span class="endpoint-path">/businesses/:id/join</span>
+          <div class="endpoint-badges">
+            <span class="badge badge-auth">🔐 JWT</span>
+            <span class="badge badge-guide">guide</span>
+          </div>
+          <span class="endpoint-desc">Guide bergabung ke usaha</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Guide mendaftarkan diri ke usaha. Setelah join, guide bisa scan QR dari usaha tersebut untuk kumpulkan poin. Tidak perlu request body.</p>
+          <h3 class="subsection-title">Response 201</h3>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">json</span></div>
+            <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "business_id": "7f9c1234-abcd-4ef5-8901-123456789012",
+    "business_name": "Spa Dewata Bali",
+    "guide_id": "550e8400-e29b-41d4-a716-446655440000",
+    "status": "active",
+    "joined_at": "2024-01-15T09:00:00Z",
+    "points_per_visit": 100
+  }
+}</code></pre>
+          </div>
+          <h3 class="subsection-title">Error Codes</h3>
+          <div class="table-wrapper"><table>
+            <thead><tr><th>HTTP</th><th>Code</th><th>Deskripsi</th></tr></thead>
+            <tbody>
+              <tr><td>409</td><td>ALREADY_JOINED</td><td>Guide sudah terdaftar di usaha ini (status active)</td></tr>
+              <tr><td>404</td><td>BUSINESS_NOT_FOUND</td><td>Usaha tidak ditemukan atau sudah dihapus</td></tr>
+              <tr><td>403</td><td>FORBIDDEN</td><td>Hanya role guide yang bisa join</td></tr>
+            </tbody>
+          </table></div>
+        </div>
+      </div>
+
+      <!-- GET /offers -->
+      <div class="endpoint-card" id="offers-list">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/offers</span>
+          <div class="endpoint-badges"><span class="badge badge-public">public</span></div>
+          <span class="endpoint-desc">Daftar penawaran aktif</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Daftar semua offer aktif. Jika request dilakukan dengan JWT guide, response menyertakan flag <code>is_joined</code>.</p>
+          <h3 class="subsection-title">Query Parameters</h3>
+          <div class="table-wrapper"><table>
+            <thead><tr><th>Parameter</th><th>Type</th><th>Deskripsi</th></tr></thead>
+            <tbody>
+              <tr><td>category</td><td>string</td><td>Filter by kategori usaha (spa, restaurant, dll)</td></tr>
+              <tr><td>page</td><td>int</td><td>Default 1</td></tr>
+              <tr><td>per_page</td><td>int</td><td>Default 12, max 50</td></tr>
+            </tbody>
+          </table></div>
+          <h3 class="subsection-title">Response 200</h3>
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">json</span></div>
+            <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "offers": [
+      {
+        "id": "aaa11111-bbbb-cccc-dddd-eeeeeeeeeeee",
+        "business_id": "7f9c1234-abcd-4ef5-8901-123456789012",
+        "business_name": "Spa Dewata Bali",
+        "business_category": "spa",
+        "title": "Bonus Poin Weekend",
+        "description": "Kunjungi kami di akhir pekan dan dapatkan poin ekstra",
+        "offer_type": "visits",
+        "target_visits": 5,
+        "reward_description": "Free 1x Swedish Massage (60 menit)",
+        "points_per_visit": 100,
+        "guide_count": 23,
+        "days_remaining": 14,
+        "is_joined": false
+      }
+    ],
+    "pagination": { "page": 1, "per_page": 12, "total": 28 }
+  }
+}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- POST /offers -->
+      <div class="endpoint-card" id="offers-create">
+        <div class="endpoint-header">
+          <span class="badge badge-post">POST</span>
+          <span class="endpoint-path">/offers</span>
+          <div class="endpoint-badges">
+            <span class="badge badge-auth">🔐 JWT</span>
+            <span class="badge badge-owner">business_owner</span>
+          </div>
+          <span class="endpoint-desc">Buat penawaran baru</span>
+        </div>
+        <div class="endpoint-body">
+          <p>Membuat offer baru untuk menarik guide bergabung ke usaha.</p>
+          <h3 class="subsection-title">Request Body</h3>
+          <div class="table-wrapper"><table>
+            <thead><tr><th>Field</th><th>Type</th><th>Wajib</th><th>Deskripsi</th></tr></thead>
+            <tbody>
+              <tr><td>business_id</td><td>UUID</td><td><span class="required-badge">required</span></td><td>ID usaha (harus milik caller)</td></tr>
+              <tr><td>title</td><td>string</td><td><span class="required-badge">required</span></td><td>Judul offer</td></tr>
+              <tr><td>description</td><td>string</td><td><span class="required-badge">required</span></td><td>Deskripsi detail</td></tr>
+              <tr><td>offer_type</td><td>string</td><td><span class="required-badge">required</span></td><td><code>visits</code> / <code>points</code> / <code>both</code></td></tr>
+              <tr><td>target_visits</td><td>int</td><td>jika type=visits/both</td><td>Jumlah kunjungan target</td></tr>
+              <tr><td>target_points</td><td>int</td><td>jika type=points/both</td><td>Jumlah poin yang dibutuhkan</td></tr>
+              <tr><td>reward_description</td><td>string</td><td><span class="required-badge">required</span></td><td>Deskripsi reward yang diterima</td></tr>
+              <tr><td>expires_at</td><td>datetime</td><td><span class="required-badge">required</span></td><td>Tanggal kadaluarsa offer</td></tr>
+              <tr><td>max_guides</td><td>int</td><td><span class="optional-badge">optional</span></td><td>Maks guide yang bisa join (-1 = unlimited)</td></tr>
+            </tbody>
+          </table></div>
+          <button class="collapsible-toggle" data-target="curl-offer-create">▸ cURL Example</button>
+          <div class="collapsible-content" id="curl-offer-create">
+            <div class="code-block">
+              <div class="code-block-header"><span class="code-block-lang">bash</span></div>
+              <pre><code class="language-bash">curl -X POST http://localhost:8003/api/v1/offers \
+  -H "Authorization: Bearer eyJhbGci..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "business_id": "7f9c1234-abcd-4ef5-8901-123456789012",
+    "title": "Bonus Poin Weekend",
+    "description": "Kunjungi kami di akhir pekan",
+    "offer_type": "visits",
+    "target_visits": 5,
+    "reward_description": "Free 1x Swedish Massage",
+    "expires_at": "2024-03-31T23:59:59Z"
+  }'</code></pre>
+            </div>
+          </div>
+        </div>
+      </div>
+
+      <!-- GET /health -->
+      <div class="endpoint-card" id="health">
+        <div class="endpoint-header">
+          <span class="badge badge-get">GET</span>
+          <span class="endpoint-path">/health</span>
+          <div class="endpoint-badges"><span class="badge badge-public">public</span></div>
+          <span class="endpoint-desc">Health check</span>
+        </div>
+        <div class="endpoint-body">
+          <div class="code-block">
+            <div class="code-block-header"><span class="code-block-lang">json</span></div>
+            <pre><code class="language-json">{"status": "ok", "service": "business-service", "version": "1.0.0"}</code></pre>
+          </div>
+        </div>
+      </div>
+
+      <!-- ERROR FORMAT -->
+      <h2 class="section-title" id="errors">Format Error</h2>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">json</span></div>
+        <pre><code class="language-json">{
+  "status": "error",
+  "error": {
+    "code": "FORBIDDEN",
+    "message": "Kamu tidak memiliki akses ke usaha ini"
+  }
+}</code></pre>
+      </div>
+
+      <footer class="page-footer">
+        <div class="footer-nav">
+          <a href="point.html" class="footer-nav-item">
+            <span class="footer-nav-label">← Sebelumnya</span>
+            <span class="footer-nav-title">Point Service</span>
+          </a>
+        </div>
+        <div class="footer-copy">MaiMelali Docs · Business Service</div>
+        <div class="footer-nav">
+          <a href="visit.html" class="footer-nav-item" style="text-align:right">
+            <span class="footer-nav-label">Selanjutnya →</span>
+            <span class="footer-nav-title">Visit Service</span>
+          </a>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <aside class="right-sidebar" id="rightSidebar">
+    <div class="right-sidebar-title">On this page</div>
+    <nav class="right-sidebar-nav" id="rightSidebarNav"></nav>
+  </aside>
+</div>
+
+<div class="chat-widget" id="chatWidget">
+  <button class="chat-fab" id="chatFab" title="AI Assistant (⌘/)">💬</button>
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-header">
+      <div class="chat-header-icon">🤖</div>
+      <div><div class="chat-header-title">Docs Assistant</div><div class="chat-header-sub">OpenRouter AI</div></div>
+      <div class="chat-header-actions">
+        <button class="chat-btn-sm" id="chatClear" title="Clear">🗑</button>
+        <button class="chat-btn-sm" id="chatClose">✕</button>
+      </div>
+    </div>
+    <div class="chat-api-key-prompt" style="display:none;flex-direction:column;gap:12px;padding:20px;">
+      <p>Masukkan Gemini API Key.<br><a href="https://aistudio.google.com/app/apikey" target="_blank">Dapatkan gratis →</a></p>
+      <input type="password" class="chat-api-input" id="apiKeyInput" placeholder="AIza...">
+      <button class="chat-save-key-btn" id="saveApiKey">Simpan &amp; Aktifkan</button>
+    </div>
+    <div class="chat-main-ui" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="quick-actions" id="quickActions">
+        <button class="quick-action-btn">Cara daftar usaha baru?</button>
+        <button class="quick-action-btn">Perbedaan reward dan offer?</button>
+        <button class="quick-action-btn">Bagaimana guide join usaha?</button>
+        <button class="quick-action-btn">Dimana edit business handler?</button>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" class="chat-text-input" id="chatInput" placeholder="Tanya tentang Business Service...">
+        <button class="chat-send-btn" id="chatSend">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>

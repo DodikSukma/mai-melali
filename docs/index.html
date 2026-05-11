@@ -1,0 +1,478 @@
+<!DOCTYPE html>
+<html lang="id">
+
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-context" content="MaiMelali Documentation — Beranda">
+  <title>Beranda — MaiMelali Docs</title>
+  <link rel="stylesheet" href="assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+
+<body>
+  <nav class="navbar">
+    <button class="icon-btn sidebar-toggle" id="sidebarToggle">☰</button>
+    <a href="index.html" class="navbar-brand">
+      <div class="logo-mark">M</div>
+      <div>
+        <div>MaiMelali</div>
+        <div class="brand-sub">Documentation</div>
+      </div>
+    </a>
+    <div class="navbar-search">
+      <button class="search-trigger" id="searchTrigger">
+        <span class="search-icon">🔍</span>
+        <span>Cari dokumentasi...</span>
+        <span class="search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
+      </button>
+    </div>
+    <div class="navbar-actions">
+      <button class="icon-btn" id="themeToggle" title="Toggle theme">🌙</button>
+    </div>
+  </nav>
+
+  <!-- Search Overlay -->
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-modal">
+      <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Cari endpoint, halaman, tabel...">
+      </div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigasi</span>
+        <span><kbd>↵</kbd> buka</span>
+        <span><kbd>Esc</kbd> tutup</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+    </aside>
+
+    <main class="content">
+      <div class="content-inner">
+
+        <!-- Hero Section -->
+        <section id="overview" class="hero">
+          <div class="hero-tag">v1.0 · Phase 1 Frontend + Backend</div>
+          <h1 class="hero-title">MaiMelali Documentation</h1>
+          <p class="hero-subtitle">
+            Platform loyalty point untuk ekosistem pariwisata Bali. Dokumentasi lengkap untuk developer —
+            API reference, frontend guide, database schema, dan user flows.
+          </p>
+          <div class="hero-actions">
+            <a href="api/auth.html" class="btn-primary">📡 API Reference</a>
+            <a href="frontend/overview.html" class="btn-secondary">⚛️ Frontend Docs</a>
+            <a href="database/schema.html" class="btn-secondary">🗄️ Database Schema</a>
+          </div>
+        </section>
+
+        <!-- Quick Start -->
+        <section id="quick-start">
+          <h2>Quick Start</h2>
+          <p class="section-lead">Ikuti langkah berikut untuk menjalankan MaiMelali di local development environment.
+          </p>
+
+          <div class="steps">
+            <div class="step">
+              <div class="step-number">1</div>
+              <div class="step-content">
+                <h3>Prerequisites</h3>
+                <p>Pastikan tools berikut sudah terinstall di sistem kamu:</p>
+                <ul>
+                  <li><strong>Go 1.21+</strong> — Backend microservices</li>
+                  <li><strong>Node.js 20+</strong> — Frontend (Next.js 14)</li>
+                  <li><strong>PostgreSQL 15+</strong> — Database utama</li>
+                  <li><strong>Git</strong> — Version control</li>
+                </ul>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-number">2</div>
+              <div class="step-content">
+                <h3>Clone Repository</h3>
+                <pre><code class="language-bash">git clone https://github.com/maimelali/maimelali.git
+cd maimelali</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-number">3</div>
+              <div class="step-content">
+                <h3>Setup Environment</h3>
+                <p>Salin file <code>.env.example</code> untuk setiap service dan sesuaikan nilainya:</p>
+                <pre><code class="language-bash">cp backend/auth-service/.env.example backend/auth-service/.env
+cp backend/point-service/.env.example backend/point-service/.env
+cp backend/business-service/.env.example backend/business-service/.env
+cp backend/visit-service/.env.example backend/visit-service/.env</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-number">4</div>
+              <div class="step-content">
+                <h3>Install Frontend Dependencies</h3>
+                <pre><code class="language-bash">cd web/frontend
+npm install</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-number">5</div>
+              <div class="step-content">
+                <h3>Run Migrations</h3>
+                <pre><code class="language-bash">make migrate</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-number">6</div>
+              <div class="step-content">
+                <h3>Start Semua Service</h3>
+                <pre><code class="language-bash">make dev</code></pre>
+              </div>
+            </div>
+
+            <div class="step">
+              <div class="step-number">7</div>
+              <div class="step-content">
+                <h3>Buka Browser</h3>
+                <ul>
+                  <li>Frontend: <a href="http://localhost:3000" target="_blank">http://localhost:3000</a></li>
+                  <li>Health check backend: <a href="http://localhost:8001/api/v1/health"
+                      target="_blank">http://localhost:8001/api/v1/health</a></li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="alert alert-note">
+            <div class="alert-icon">ℹ️</div>
+            <div class="alert-content">
+              <strong>PostgreSQL Setup:</strong> Database <code>maimelali_dev</code> harus dibuat terlebih dahulu
+              sebelum menjalankan migrasi.
+              <pre><code class="language-bash">createdb maimelali_dev</code></pre>
+            </div>
+          </div>
+        </section>
+
+        <!-- Architecture Overview -->
+        <section id="architecture">
+          <h2>Architecture Overview</h2>
+          <p class="section-lead">MaiMelali menggunakan arsitektur microservices. Setiap service berdiri sendiri dan
+            bisa di-deploy secara independen.</p>
+
+          <div class="arch-diagram">
+            <div class="arch-row">
+              <div class="arch-node arch-client">
+                <div class="arch-node-icon">🌐</div>
+                <div class="arch-node-label">Browser / Mobile Client</div>
+              </div>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-row">
+              <div class="arch-node arch-frontend">
+                <div class="arch-node-icon">⚛️</div>
+                <div class="arch-node-label">Next.js Frontend</div>
+                <div class="arch-node-port">:3000</div>
+              </div>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-row arch-row-multi">
+              <div class="arch-node arch-service">
+                <div class="arch-node-icon">🔐</div>
+                <div class="arch-node-label">Auth</div>
+                <div class="arch-node-port">:8001</div>
+              </div>
+              <div class="arch-node arch-service">
+                <div class="arch-node-icon">⭐</div>
+                <div class="arch-node-label">Point</div>
+                <div class="arch-node-port">:8002</div>
+              </div>
+              <div class="arch-node arch-service">
+                <div class="arch-node-icon">🏪</div>
+                <div class="arch-node-label">Business</div>
+                <div class="arch-node-port">:8003</div>
+              </div>
+              <div class="arch-node arch-service">
+                <div class="arch-node-icon">📷</div>
+                <div class="arch-node-label">Visit</div>
+                <div class="arch-node-port">:8004</div>
+              </div>
+            </div>
+            <div class="arch-arrow">↓</div>
+            <div class="arch-row">
+              <div class="arch-node arch-db">
+                <div class="arch-node-icon">🗄️</div>
+                <div class="arch-node-label">PostgreSQL</div>
+                <div class="arch-node-port">maimelali_dev</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="arch-description">
+            <p>
+              Setiap microservice berdiri sendiri dengan database schema-nya. Frontend berkomunikasi langsung ke
+              masing-masing service via <strong>axios</strong>. Inter-service communication: Visit Service memanggil
+              Point Service (<code>POST /points/earn</code>) setelah scan QR berhasil.
+            </p>
+          </div>
+        </section>
+
+        <!-- Services -->
+        <section id="services">
+          <h2>Services</h2>
+          <p class="section-lead">Empat microservice yang membentuk backend MaiMelali, masing-masing dengan tanggung
+            jawab yang jelas.</p>
+
+          <div class="card-grid">
+            <div class="service-card">
+              <div class="service-card-header">
+                <span class="service-icon">🔐</span>
+                <div>
+                  <h3>Auth Service</h3>
+                  <span class="port-badge">:8001</span>
+                </div>
+              </div>
+              <p class="service-stack">Go + Gin</p>
+              <p class="service-desc">
+                Mengelola autentikasi JWT, registrasi user, login/logout, refresh token, dan manajemen role
+                (<code>guide</code> / <code>business_owner</code>). Satu user dapat memiliki lebih dari satu role.
+              </p>
+              <a href="api/auth.html" class="service-link">Lihat API Docs →</a>
+            </div>
+
+            <div class="service-card">
+              <div class="service-card-header">
+                <span class="service-icon">⭐</span>
+                <div>
+                  <h3>Point Service</h3>
+                  <span class="port-badge">:8002</span>
+                </div>
+              </div>
+              <p class="service-stack">Go + Gin</p>
+              <p class="service-desc">
+                Mengelola saldo poin guide, riwayat transaksi, aturan perolehan poin, dan permintaan
+                redemption ke penawaran bisnis.
+              </p>
+              <a href="api/point.html" class="service-link">Lihat API Docs →</a>
+            </div>
+
+            <div class="service-card">
+              <div class="service-card-header">
+                <span class="service-icon">🏪</span>
+                <div>
+                  <h3>Business Service</h3>
+                  <span class="port-badge">:8003</span>
+                </div>
+              </div>
+              <p class="service-stack">Go + Gin</p>
+              <p class="service-desc">
+                Mengelola registrasi usaha pariwisata, penawaran (offers), tautan antara guide dan bisnis,
+                serta approval redemption dari sisi pemilik usaha.
+              </p>
+              <a href="api/business.html" class="service-link">Lihat API Docs →</a>
+            </div>
+
+            <div class="service-card">
+              <div class="service-card-header">
+                <span class="service-icon">📷</span>
+                <div>
+                  <h3>Visit Service</h3>
+                  <span class="port-badge">:8004</span>
+                </div>
+              </div>
+              <p class="service-stack">Go + Gin</p>
+              <p class="service-desc">
+                Mengelola pembuatan QR code bisnis, pencatatan kunjungan saat guide scan QR, statistik
+                kunjungan, dan memanggil Point Service untuk kredit poin otomatis.
+              </p>
+              <a href="api/visit.html" class="service-link">Lihat API Docs →</a>
+            </div>
+          </div>
+        </section>
+
+        <!-- Tech Stack -->
+        <section id="tech-stack">
+          <h2>Tech Stack</h2>
+          <p class="section-lead">Teknologi yang digunakan dalam ekosistem MaiMelali.</p>
+
+          <div class="tech-grid">
+            <div class="tech-item">
+              <div class="tech-icon">🐹</div>
+              <div class="tech-info">
+                <div class="tech-name">Go 1.21</div>
+                <div class="tech-desc">Backend microservices</div>
+              </div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon">🍸</div>
+              <div class="tech-info">
+                <div class="tech-name">Gin v1.9</div>
+                <div class="tech-desc">HTTP framework</div>
+              </div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon">⚛️</div>
+              <div class="tech-info">
+                <div class="tech-name">Next.js 14</div>
+                <div class="tech-desc">Frontend framework</div>
+              </div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon">🔷</div>
+              <div class="tech-info">
+                <div class="tech-name">TypeScript 5</div>
+                <div class="tech-desc">Type safety</div>
+              </div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon">🎨</div>
+              <div class="tech-info">
+                <div class="tech-name">Tailwind CSS 3</div>
+                <div class="tech-desc">Styling</div>
+              </div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon">🐘</div>
+              <div class="tech-info">
+                <div class="tech-name">PostgreSQL 15</div>
+                <div class="tech-desc">Database</div>
+              </div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon">🔑</div>
+              <div class="tech-info">
+                <div class="tech-name">JWT</div>
+                <div class="tech-desc">Authentication</div>
+              </div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon">📡</div>
+              <div class="tech-info">
+                <div class="tech-name">Axios</div>
+                <div class="tech-desc">HTTP client</div>
+              </div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon">✨</div>
+              <div class="tech-info">
+                <div class="tech-name">Lucide React</div>
+                <div class="tech-desc">Icons</div>
+              </div>
+            </div>
+            <div class="tech-item">
+              <div class="tech-icon">☁️</div>
+              <div class="tech-info">
+                <div class="tech-name">Azure</div>
+                <div class="tech-desc">Deployment target</div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Project Structure -->
+        <section id="project-structure">
+          <h2>Project Structure</h2>
+          <p class="section-lead">Struktur direktori repositori MaiMelali secara keseluruhan.</p>
+
+          <div class="folder-tree">
+            <pre><code class="language-plaintext">web/
+├── frontend/              ← Next.js 14 (TypeScript + Tailwind)
+│   ├── app/
+│   │   ├── layout.tsx
+│   │   ├── page.tsx       ← Landing page
+│   │   ├── login/
+│   │   ├── register/
+│   │   └── dashboard/
+│   │       ├── guide/     ← Guide dashboard + scan + offers
+│   │       └── business/  ← Business dashboard + create
+│   ├── components/        ← Navbar, Hero, Features, dll.
+│   ├── lib/
+│   │   ├── api.ts         ← Axios instances per service
+│   │   └── auth.ts        ← Token helpers
+│   └── public/
+├── backend/
+│   ├── auth-service/      ← :8001 JWT + users
+│   ├── point-service/     ← :8002 Points + transactions
+│   ├── business-service/  ← :8003 Businesses + offers
+│   └── visit-service/     ← :8004 QR + visits
+├── docs/                  ← You are here
+├── Makefile               ← make dev / stop / health
+└── CLAUDE.md</code></pre>
+          </div>
+        </section>
+
+        <!-- Footer Nav -->
+        <div class="doc-footer-nav">
+          <div class="footer-nav-prev"></div>
+          <div class="footer-nav-next">
+            <a href="api/auth.html" class="footer-nav-link footer-nav-next-link">
+              <span class="footer-nav-label">Selanjutnya</span>
+              <span class="footer-nav-title">API Reference → Auth Service →</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <aside class="right-sidebar" id="rightSidebar">
+      <div class="right-sidebar-title">On this page</div>
+      <nav class="right-sidebar-nav" id="rightSidebarNav"></nav>
+    </aside>
+  </div>
+
+  <!-- AI Chat Widget -->
+  <div class="chat-widget" id="chatWidget">
+    <button class="chat-fab" id="chatFab" title="AI Assistant (⌘/)">💬</button>
+    <div class="chat-panel" id="chatPanel">
+      <div class="chat-header">
+        <div class="chat-header-icon">🤖</div>
+        <div>
+          <div class="chat-header-title">Docs Assistant</div>
+          <div class="chat-header-sub">OpenRouter AI</div>
+        </div>
+        <div class="chat-header-actions">
+          <button class="chat-btn-sm" id="chatClear" title="Clear chat">🗑</button>
+          <button class="chat-btn-sm" id="chatClose" title="Tutup">✕</button>
+        </div>
+      </div>
+      <div class="chat-api-key-prompt" style="display:none;flex-direction:column;gap:12px;padding:20px;">
+        <p>Masukkan Gemini API Key untuk mengaktifkan AI Assistant.<br>
+          <a href="https://aistudio.google.com/app/apikey" target="_blank">Dapatkan API key gratis →</a>
+        </p>
+        <input type="password" class="chat-api-input" id="apiKeyInput" placeholder="AIza...">
+        <button class="chat-save-key-btn" id="saveApiKey">Simpan &amp; Aktifkan</button>
+      </div>
+      <div class="chat-main-ui" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="quick-actions" id="quickActions">
+          <button class="quick-action-btn" data-prompt="Cara setup local dev environment MaiMelali?">Cara setup local
+            dev?</button>
+          <button class="quick-action-btn" data-prompt="Jelaskan arsitektur MaiMelali secara keseluruhan">Jelaskan
+            arsitektur MaiMelali</button>
+          <button class="quick-action-btn" data-prompt="Service mana yang handle QR scan di MaiMelali?">Service mana
+            yang handle QR scan?</button>
+          <button class="quick-action-btn" data-prompt="Apa perbedaan role guide dan business_owner di MaiMelali?">Apa
+            itu guide dan business_owner?</button>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" class="chat-text-input" id="chatInput" placeholder="Tanya tentang MaiMelali...">
+          <button class="chat-send-btn" id="chatSend">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="assets/docs.js"></script>
+</body>
+
+</html>

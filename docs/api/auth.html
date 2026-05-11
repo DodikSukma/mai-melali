@@ -1,0 +1,869 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-context" content="Auth Service API Documentation — Port 8001">
+  <title>Auth Service — MaiMelali Docs</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+  <nav class="navbar">
+    <button class="icon-btn sidebar-toggle" id="sidebarToggle">☰</button>
+    <a href="../index.html" class="navbar-brand">
+      <div class="logo-mark">M</div>
+      <div>
+        <div>MaiMelali</div>
+        <div class="brand-sub">Documentation</div>
+      </div>
+    </a>
+    <div class="navbar-search">
+      <button class="search-trigger" id="searchTrigger">
+        <span class="search-icon">🔍</span>
+        <span>Cari dokumentasi...</span>
+        <span class="search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
+      </button>
+    </div>
+    <div class="navbar-actions">
+      <button class="icon-btn" id="themeToggle" title="Toggle theme">🌙</button>
+    </div>
+  </nav>
+
+  <!-- Search Overlay -->
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-modal">
+      <div class="search-input-wrapper">
+        <span class="search-icon">🔍</span>
+        <input type="text" class="search-input" id="searchInput" placeholder="Cari endpoint, halaman, tabel...">
+      </div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-footer">
+        <span><kbd>↑</kbd><kbd>↓</kbd> navigasi</span>
+        <span><kbd>↵</kbd> buka</span>
+        <span><kbd>Esc</kbd> tutup</span>
+      </div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar">
+      <nav class="sidebar-nav" id="sidebarNav"></nav>
+    </aside>
+
+    <main class="content">
+      <div class="content-inner">
+
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+          <a href="../index.html">Home</a>
+          <span class="breadcrumb-sep">›</span>
+          <span>API Reference</span>
+          <span class="breadcrumb-sep">›</span>
+          <span class="breadcrumb-current">Auth Service</span>
+        </nav>
+
+        <!-- Page Title -->
+        <div class="page-header">
+          <h1 class="page-title">Auth Service</h1>
+          <p class="page-subtitle">
+            Manajemen user, autentikasi JWT, dan kontrol akses.<br>
+            <span class="base-url-inline">Base URL: <code>http://localhost:8001/api/v1</code></span>
+          </p>
+        </div>
+
+        <!-- Overview -->
+        <section id="overview">
+          <h2>Overview</h2>
+
+          <div class="base-url-box">
+            <span class="base-url-label">BASE URL</span>
+            <code class="base-url-value">http://localhost:8001/api/v1</code>
+          </div>
+
+          <p>
+            Auth service menggunakan <strong>dual-token strategy</strong> untuk keamanan yang optimal:
+          </p>
+
+          <div class="token-grid">
+            <div class="token-card">
+              <div class="token-card-header">
+                <span class="token-icon">⚡</span>
+                <strong>Access Token</strong>
+              </div>
+              <ul>
+                <li>Format: JWT (HS256)</li>
+                <li>Expires: <strong>15 menit</strong></li>
+                <li>Dikirim via header: <code>Authorization: Bearer &lt;token&gt;</code></li>
+                <li>Disimpan: localStorage atau memory</li>
+              </ul>
+            </div>
+            <div class="token-card">
+              <div class="token-card-header">
+                <span class="token-icon">🔄</span>
+                <strong>Refresh Token</strong>
+              </div>
+              <ul>
+                <li>Format: UUID v4</li>
+                <li>Expires: <strong>7 hari</strong></li>
+                <li>Disimpan di tabel: <code>refresh_tokens</code></li>
+                <li>Dikirim via: <code>HttpOnly</code> cookie <code>mm_refresh_token</code></li>
+              </ul>
+            </div>
+          </div>
+
+          <p>Contoh payload JWT yang akan diterima setelah login:</p>
+          <pre><code class="language-json">{
+  "user_id": "550e8400-e29b-41d4-a716-446655440000",
+  "email": "budi@example.com",
+  "roles": ["guide"],
+  "exp": 1700000000,
+  "iat": 1699999100
+}</code></pre>
+        </section>
+
+        <!-- Roles & Permissions -->
+        <section id="roles">
+          <h2>Roles &amp; Permissions</h2>
+          <p>MaiMelali menggunakan RBAC (Role-Based Access Control) dengan dua role utama:</p>
+
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr>
+                  <th>Role</th>
+                  <th>Deskripsi</th>
+                  <th>Akses</th>
+                </tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><span class="role-badge role-guide">guide</span></td>
+                  <td>Pemandu wisata yang scan QR dan kumpulkan poin</td>
+                  <td>Dashboard guide, scan QR, lihat penawaran, request redeem</td>
+                </tr>
+                <tr>
+                  <td><span class="role-badge role-business">business_owner</span></td>
+                  <td>Pemilik usaha pariwisata</td>
+                  <td>Dashboard business, kelola usaha &amp; QR, approve redeem</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+
+          <div class="alert alert-note">
+            <div class="alert-icon">ℹ️</div>
+            <div class="alert-content">
+              Satu user bisa punya beberapa role. Relasi disimpan di tabel <code>user_roles</code>
+              (many-to-many dengan tabel <code>roles</code>).
+            </div>
+          </div>
+        </section>
+
+        <!-- Endpoints -->
+        <section id="endpoints">
+          <h2>Endpoints</h2>
+
+          <!-- POST /register -->
+          <div class="endpoint-card" id="register">
+            <div class="endpoint-header">
+              <span class="method-badge method-post">POST</span>
+              <span class="endpoint-path">/register</span>
+              <span class="endpoint-desc">Daftarkan user baru</span>
+              <span class="auth-badge badge-public">Public</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Mendaftarkan user baru ke platform MaiMelali. Setelah registrasi berhasil, access token langsung diberikan sehingga user tidak perlu login ulang.</p>
+
+              <h4>Request Body</h4>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Field</th><th>Type</th><th>Required</th><th>Deskripsi</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>name</code></td>
+                      <td><span class="type-badge">string</span></td>
+                      <td><span class="req-badge req-yes">Wajib</span></td>
+                      <td>Nama lengkap user</td>
+                    </tr>
+                    <tr>
+                      <td><code>email</code></td>
+                      <td><span class="type-badge">string</span></td>
+                      <td><span class="req-badge req-yes">Wajib</span></td>
+                      <td>Email unik, digunakan untuk login</td>
+                    </tr>
+                    <tr>
+                      <td><code>password</code></td>
+                      <td><span class="type-badge">string</span></td>
+                      <td><span class="req-badge req-yes">Wajib</span></td>
+                      <td>Password, minimal 8 karakter</td>
+                    </tr>
+                    <tr>
+                      <td><code>role</code></td>
+                      <td><span class="type-badge">string</span></td>
+                      <td><span class="req-badge req-yes">Wajib</span></td>
+                      <td>Nilai: <code>guide</code> atau <code>business_owner</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Response <span class="status-badge status-201">201 Created</span></h4>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "user": {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "name": "Budi Santoso",
+      "email": "budi@example.com",
+      "roles": ["guide"],
+      "created_at": "2024-01-15T08:00:00Z"
+    },
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expires_in": 900
+  }
+}</code></pre>
+
+              <h4>Error Codes</h4>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Status</th><th>Code</th><th>Penyebab</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="status-badge status-400">400</span></td>
+                      <td><code>EMAIL_EXISTS</code></td>
+                      <td>Email sudah terdaftar</td>
+                    </tr>
+                    <tr>
+                      <td><span class="status-badge status-400">400</span></td>
+                      <td><code>INVALID_ROLE</code></td>
+                      <td>Role bukan <code>guide</code> atau <code>business_owner</code></td>
+                    </tr>
+                    <tr>
+                      <td><span class="status-badge status-422">422</span></td>
+                      <td><code>VALIDATION_ERROR</code></td>
+                      <td>Field wajib tidak lengkap atau format salah</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="collapsible">
+                <button class="collapsible-toggle">
+                  <span>▶ Contoh cURL</span>
+                </button>
+                <div class="collapsible-content">
+                  <pre><code class="language-bash">curl -X POST http://localhost:8001/api/v1/register \
+  -H "Content-Type: application/json" \
+  -d '{
+    "name": "Budi Santoso",
+    "email": "budi@example.com",
+    "password": "rahasia123",
+    "role": "guide"
+  }'</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- POST /login -->
+          <div class="endpoint-card" id="login">
+            <div class="endpoint-header">
+              <span class="method-badge method-post">POST</span>
+              <span class="endpoint-path">/login</span>
+              <span class="endpoint-desc">Login dan dapatkan access token</span>
+              <span class="auth-badge badge-public">Public</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Autentikasi user dengan email dan password. Jika berhasil, mengembalikan access token dan menyetel cookie <code>mm_refresh_token</code> (HttpOnly, Secure).</p>
+
+              <h4>Request Body</h4>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Field</th><th>Type</th><th>Required</th><th>Deskripsi</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>email</code></td>
+                      <td><span class="type-badge">string</span></td>
+                      <td><span class="req-badge req-yes">Wajib</span></td>
+                      <td>Email yang digunakan saat registrasi</td>
+                    </tr>
+                    <tr>
+                      <td><code>password</code></td>
+                      <td><span class="type-badge">string</span></td>
+                      <td><span class="req-badge req-yes">Wajib</span></td>
+                      <td>Password akun</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Response <span class="status-badge status-200">200 OK</span></h4>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "user": {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "name": "Budi Santoso",
+      "email": "budi@example.com",
+      "roles": ["guide"],
+      "created_at": "2024-01-15T08:00:00Z"
+    },
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expires_in": 900
+  }
+}</code></pre>
+              <p class="response-note">Cookie <code>mm_refresh_token</code> otomatis disetel (HttpOnly, SameSite=Strict, expires 7 hari).</p>
+
+              <h4>Error Codes</h4>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Status</th><th>Code</th><th>Penyebab</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="status-badge status-401">401</span></td>
+                      <td><code>INVALID_CREDENTIALS</code></td>
+                      <td>Email atau password salah</td>
+                    </tr>
+                    <tr>
+                      <td><span class="status-badge status-422">422</span></td>
+                      <td><code>VALIDATION_ERROR</code></td>
+                      <td>Field tidak lengkap</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="collapsible">
+                <button class="collapsible-toggle">
+                  <span>▶ Contoh cURL</span>
+                </button>
+                <div class="collapsible-content">
+                  <pre><code class="language-bash">curl -X POST http://localhost:8001/api/v1/login \
+  -H "Content-Type: application/json" \
+  -c cookies.txt \
+  -d '{
+    "email": "budi@example.com",
+    "password": "rahasia123"
+  }'</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- POST /logout -->
+          <div class="endpoint-card" id="logout">
+            <div class="endpoint-header">
+              <span class="method-badge method-post">POST</span>
+              <span class="endpoint-path">/logout</span>
+              <span class="endpoint-desc">Hapus sesi dan refresh token</span>
+              <span class="auth-badge badge-auth">Bearer Token</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Mengakhiri sesi user. Refresh token dihapus dari database dan cookie <code>mm_refresh_token</code> di-clear dari browser.</p>
+
+              <h4>Headers</h4>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Header</th><th>Value</th><th>Deskripsi</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>Authorization</code></td>
+                      <td><code>Bearer &lt;access_token&gt;</code></td>
+                      <td>Access token yang aktif</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <p class="note-inline">Tidak perlu request body. Refresh token dibaca otomatis dari cookie <code>mm_refresh_token</code>.</p>
+
+              <h4>Response <span class="status-badge status-200">200 OK</span></h4>
+              <pre><code class="language-json">{
+  "status": "success",
+  "message": "Logout berhasil"
+}</code></pre>
+
+              <div class="collapsible">
+                <button class="collapsible-toggle">
+                  <span>▶ Contoh cURL</span>
+                </button>
+                <div class="collapsible-content">
+                  <pre><code class="language-bash">curl -X POST http://localhost:8001/api/v1/logout \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -b cookies.txt</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- POST /refresh -->
+          <div class="endpoint-card" id="refresh">
+            <div class="endpoint-header">
+              <span class="method-badge method-post">POST</span>
+              <span class="endpoint-path">/refresh</span>
+              <span class="endpoint-desc">Perbarui access token</span>
+              <span class="auth-badge badge-cookie">Cookie</span>
+            </div>
+            <div class="endpoint-body">
+              <p>
+                Menggunakan refresh token dari cookie <code>mm_refresh_token</code> untuk mendapatkan access token baru.
+                Tidak perlu Authorization header — cukup kirim dengan cookie yang valid.
+              </p>
+
+              <p class="note-inline">Tidak perlu request body atau Authorization header.</p>
+
+              <h4>Response <span class="status-badge status-200">200 OK</span></h4>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "access_token": "eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9...",
+    "expires_in": 900
+  }
+}</code></pre>
+
+              <h4>Error Codes</h4>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Status</th><th>Code</th><th>Penyebab</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="status-badge status-401">401</span></td>
+                      <td><code>MISSING_COOKIE</code></td>
+                      <td>Cookie <code>mm_refresh_token</code> tidak ditemukan</td>
+                    </tr>
+                    <tr>
+                      <td><span class="status-badge status-401">401</span></td>
+                      <td><code>TOKEN_EXPIRED</code></td>
+                      <td>Refresh token sudah kadaluarsa (lewat 7 hari)</td>
+                    </tr>
+                    <tr>
+                      <td><span class="status-badge status-401">401</span></td>
+                      <td><code>TOKEN_INVALID</code></td>
+                      <td>Refresh token tidak ditemukan di database</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="collapsible">
+                <button class="collapsible-toggle">
+                  <span>▶ Contoh cURL</span>
+                </button>
+                <div class="collapsible-content">
+                  <pre><code class="language-bash">curl -X POST http://localhost:8001/api/v1/refresh \
+  -b cookies.txt</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET /me -->
+          <div class="endpoint-card" id="me">
+            <div class="endpoint-header">
+              <span class="method-badge method-get">GET</span>
+              <span class="endpoint-path">/me</span>
+              <span class="endpoint-desc">Ambil profil user yang sedang login</span>
+              <span class="auth-badge badge-auth">Bearer Token</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Mengembalikan data lengkap user yang sedang terautentikasi berdasarkan JWT di header.</p>
+
+              <h4>Headers</h4>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Header</th><th>Value</th><th>Deskripsi</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>Authorization</code></td>
+                      <td><code>Bearer &lt;access_token&gt;</code></td>
+                      <td>Access token yang aktif</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Response <span class="status-badge status-200">200 OK</span></h4>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "user": {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "name": "Budi Santoso",
+      "email": "budi@example.com",
+      "bio": "Pemandu wisata berpengalaman di Bali Selatan",
+      "photo_url": "https://storage.maimelali.com/photos/budi.jpg",
+      "roles": ["guide"],
+      "created_at": "2024-01-15T08:00:00Z"
+    }
+  }
+}</code></pre>
+
+              <div class="collapsible">
+                <button class="collapsible-toggle">
+                  <span>▶ Contoh cURL</span>
+                </button>
+                <div class="collapsible-content">
+                  <pre><code class="language-bash">curl http://localhost:8001/api/v1/me \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..."</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- PUT /me -->
+          <div class="endpoint-card" id="update-me">
+            <div class="endpoint-header">
+              <span class="method-badge method-put">PUT</span>
+              <span class="endpoint-path">/me</span>
+              <span class="endpoint-desc">Perbarui profil user</span>
+              <span class="auth-badge badge-auth">Bearer Token</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Memperbarui data profil user yang sedang login. Semua field bersifat opsional — hanya field yang dikirim yang akan diperbarui.</p>
+
+              <h4>Headers</h4>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Header</th><th>Value</th><th>Deskripsi</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>Authorization</code></td>
+                      <td><code>Bearer &lt;access_token&gt;</code></td>
+                      <td>Access token yang aktif</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Request Body</h4>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Field</th><th>Type</th><th>Required</th><th>Deskripsi</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>name</code></td>
+                      <td><span class="type-badge">string</span></td>
+                      <td><span class="req-badge req-no">Opsional</span></td>
+                      <td>Nama lengkap baru</td>
+                    </tr>
+                    <tr>
+                      <td><code>bio</code></td>
+                      <td><span class="type-badge">string</span></td>
+                      <td><span class="req-badge req-no">Opsional</span></td>
+                      <td>Bio singkat profil</td>
+                    </tr>
+                    <tr>
+                      <td><code>photo_url</code></td>
+                      <td><span class="type-badge">string</span></td>
+                      <td><span class="req-badge req-no">Opsional</span></td>
+                      <td>URL foto profil (harus HTTPS)</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Response <span class="status-badge status-200">200 OK</span></h4>
+              <pre><code class="language-json">{
+  "status": "success",
+  "data": {
+    "user": {
+      "id": "550e8400-e29b-41d4-a716-446655440000",
+      "name": "Budi Santoso",
+      "email": "budi@example.com",
+      "bio": "Pemandu wisata senior, spesialis Ubud dan Kintamani",
+      "photo_url": "https://storage.maimelali.com/photos/budi-new.jpg",
+      "roles": ["guide"],
+      "created_at": "2024-01-15T08:00:00Z"
+    }
+  }
+}</code></pre>
+
+              <div class="collapsible">
+                <button class="collapsible-toggle">
+                  <span>▶ Contoh cURL</span>
+                </button>
+                <div class="collapsible-content">
+                  <pre><code class="language-bash">curl -X PUT http://localhost:8001/api/v1/me \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "bio": "Pemandu wisata senior, spesialis Ubud dan Kintamani",
+    "photo_url": "https://storage.maimelali.com/photos/budi-new.jpg"
+  }'</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- POST /change-password -->
+          <div class="endpoint-card" id="change-password">
+            <div class="endpoint-header">
+              <span class="method-badge method-post">POST</span>
+              <span class="endpoint-path">/change-password</span>
+              <span class="endpoint-desc">Ganti password akun</span>
+              <span class="auth-badge badge-auth">Bearer Token</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Mengganti password akun user. Password lama harus diverifikasi terlebih dahulu sebelum password baru disimpan.</p>
+
+              <h4>Headers</h4>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Header</th><th>Value</th><th>Deskripsi</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>Authorization</code></td>
+                      <td><code>Bearer &lt;access_token&gt;</code></td>
+                      <td>Access token yang aktif</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Request Body</h4>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Field</th><th>Type</th><th>Required</th><th>Deskripsi</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>current_password</code></td>
+                      <td><span class="type-badge">string</span></td>
+                      <td><span class="req-badge req-yes">Wajib</span></td>
+                      <td>Password lama untuk verifikasi</td>
+                    </tr>
+                    <tr>
+                      <td><code>new_password</code></td>
+                      <td><span class="type-badge">string</span></td>
+                      <td><span class="req-badge req-yes">Wajib</span></td>
+                      <td>Password baru, minimal 8 karakter</td>
+                    </tr>
+                    <tr>
+                      <td><code>confirm_password</code></td>
+                      <td><span class="type-badge">string</span></td>
+                      <td><span class="req-badge req-yes">Wajib</span></td>
+                      <td>Harus sama persis dengan <code>new_password</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <h4>Response <span class="status-badge status-200">200 OK</span></h4>
+              <pre><code class="language-json">{
+  "status": "success",
+  "message": "Password berhasil diubah"
+}</code></pre>
+
+              <h4>Error Codes</h4>
+              <div class="table-wrapper">
+                <table class="data-table">
+                  <thead>
+                    <tr><th>Status</th><th>Code</th><th>Penyebab</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><span class="status-badge status-400">400</span></td>
+                      <td><code>WRONG_PASSWORD</code></td>
+                      <td>Password lama tidak sesuai</td>
+                    </tr>
+                    <tr>
+                      <td><span class="status-badge status-400">400</span></td>
+                      <td><code>PASSWORD_MISMATCH</code></td>
+                      <td><code>new_password</code> dan <code>confirm_password</code> tidak cocok</td>
+                    </tr>
+                    <tr>
+                      <td><span class="status-badge status-422">422</span></td>
+                      <td><code>VALIDATION_ERROR</code></td>
+                      <td>Password baru kurang dari 8 karakter</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="collapsible">
+                <button class="collapsible-toggle">
+                  <span>▶ Contoh cURL</span>
+                </button>
+                <div class="collapsible-content">
+                  <pre><code class="language-bash">curl -X POST http://localhost:8001/api/v1/change-password \
+  -H "Authorization: Bearer eyJhbGciOiJIUzI1NiIsInR5cCI6IkpXVCJ9..." \
+  -H "Content-Type: application/json" \
+  -d '{
+    "current_password": "rahasia123",
+    "new_password": "passwordBaru456",
+    "confirm_password": "passwordBaru456"
+  }'</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+
+          <!-- GET /health -->
+          <div class="endpoint-card" id="health">
+            <div class="endpoint-header">
+              <span class="method-badge method-get">GET</span>
+              <span class="endpoint-path">/health</span>
+              <span class="endpoint-desc">Cek status service</span>
+              <span class="auth-badge badge-public">Public</span>
+            </div>
+            <div class="endpoint-body">
+              <p>Endpoint untuk mengecek apakah Auth Service berjalan normal. Berguna untuk health check di load balancer atau monitoring.</p>
+
+              <h4>Response <span class="status-badge status-200">200 OK</span></h4>
+              <pre><code class="language-json">{
+  "status": "ok",
+  "service": "auth-service",
+  "version": "1.0.0"
+}</code></pre>
+
+              <div class="collapsible">
+                <button class="collapsible-toggle">
+                  <span>▶ Contoh cURL</span>
+                </button>
+                <div class="collapsible-content">
+                  <pre><code class="language-bash">curl http://localhost:8001/api/v1/health</code></pre>
+                </div>
+              </div>
+            </div>
+          </div>
+        </section>
+
+        <!-- Error Response Format -->
+        <section id="errors">
+          <h2>Error Response Format</h2>
+          <p>Semua error dari Auth Service menggunakan envelope yang konsisten:</p>
+
+          <pre><code class="language-json">{
+  "status": "error",
+  "error": {
+    "code": "VALIDATION_ERROR",
+    "message": "Email sudah terdaftar"
+  }
+}</code></pre>
+
+          <h4>Daftar Error Code</h4>
+          <div class="table-wrapper">
+            <table class="data-table">
+              <thead>
+                <tr><th>Code</th><th>HTTP Status</th><th>Deskripsi</th></tr>
+              </thead>
+              <tbody>
+                <tr>
+                  <td><code>VALIDATION_ERROR</code></td>
+                  <td><span class="status-badge status-422">422</span></td>
+                  <td>Input tidak valid atau field wajib kosong</td>
+                </tr>
+                <tr>
+                  <td><code>UNAUTHORIZED</code></td>
+                  <td><span class="status-badge status-401">401</span></td>
+                  <td>Token tidak valid, kadaluarsa, atau tidak ada</td>
+                </tr>
+                <tr>
+                  <td><code>FORBIDDEN</code></td>
+                  <td><span class="status-badge status-403">403</span></td>
+                  <td>User tidak memiliki izin untuk aksi ini</td>
+                </tr>
+                <tr>
+                  <td><code>NOT_FOUND</code></td>
+                  <td><span class="status-badge status-404">404</span></td>
+                  <td>Resource yang diminta tidak ditemukan</td>
+                </tr>
+                <tr>
+                  <td><code>INTERNAL_ERROR</code></td>
+                  <td><span class="status-badge status-500">500</span></td>
+                  <td>Kesalahan server internal, cek log service</td>
+                </tr>
+              </tbody>
+            </table>
+          </div>
+        </section>
+
+        <!-- Footer Nav -->
+        <div class="doc-footer-nav">
+          <div class="footer-nav-prev">
+            <a href="../index.html" class="footer-nav-link footer-nav-prev-link">
+              <span class="footer-nav-label">Sebelumnya</span>
+              <span class="footer-nav-title">← Beranda</span>
+            </a>
+          </div>
+          <div class="footer-nav-next">
+            <a href="point.html" class="footer-nav-link footer-nav-next-link">
+              <span class="footer-nav-label">Selanjutnya</span>
+              <span class="footer-nav-title">Point Service →</span>
+            </a>
+          </div>
+        </div>
+
+      </div>
+    </main>
+
+    <aside class="right-sidebar" id="rightSidebar">
+      <div class="right-sidebar-title">On this page</div>
+      <nav class="right-sidebar-nav" id="rightSidebarNav"></nav>
+    </aside>
+  </div>
+
+  <!-- AI Chat Widget -->
+  <div class="chat-widget" id="chatWidget">
+    <button class="chat-fab" id="chatFab" title="AI Assistant (⌘/)">💬</button>
+    <div class="chat-panel" id="chatPanel">
+      <div class="chat-header">
+        <div class="chat-header-icon">🤖</div>
+        <div>
+          <div class="chat-header-title">Docs Assistant</div>
+          <div class="chat-header-sub">OpenRouter AI</div>
+        </div>
+        <div class="chat-header-actions">
+          <button class="chat-btn-sm" id="chatClear" title="Clear chat">🗑</button>
+          <button class="chat-btn-sm" id="chatClose" title="Tutup">✕</button>
+        </div>
+      </div>
+      <div class="chat-api-key-prompt" style="display:none;flex-direction:column;gap:12px;padding:20px;">
+        <p>Masukkan Gemini API Key untuk mengaktifkan AI Assistant.<br>
+        <a href="https://aistudio.google.com/app/apikey" target="_blank">Dapatkan API key gratis →</a></p>
+        <input type="password" class="chat-api-input" id="apiKeyInput" placeholder="AIza...">
+        <button class="chat-save-key-btn" id="saveApiKey">Simpan &amp; Aktifkan</button>
+      </div>
+      <div class="chat-main-ui" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="quick-actions" id="quickActions">
+          <button class="quick-action-btn" data-prompt="Bagaimana cara register user baru di Auth Service MaiMelali?">Cara register user baru?</button>
+          <button class="quick-action-btn" data-prompt="Bagaimana JWT bekerja di MaiMelali? Jelaskan dual-token strategy-nya.">Bagaimana JWT bekerja di MaiMelali?</button>
+          <button class="quick-action-btn" data-prompt="Di folder mana saya bisa menemukan auth handler di codebase MaiMelali?">Dimana edit auth handler?</button>
+          <button class="quick-action-btn" data-prompt="Berikan contoh lengkap login dengan cURL di MaiMelali Auth Service">Contoh login dengan cURL?</button>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" class="chat-text-input" id="chatInput" placeholder="Tanya tentang MaiMelali...">
+          <button class="chat-send-btn" id="chatSend">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

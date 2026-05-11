@@ -1,0 +1,568 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-context" content="Business Owner User Flow — End to End">
+  <title>Alur Pemilik Usaha — MaiMelali Docs</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+  <nav class="navbar">
+    <button class="icon-btn sidebar-toggle" id="sidebarToggle">☰</button>
+    <a href="../index.html" class="navbar-brand"><div class="logo-mark">M</div><div><div>MaiMelali</div><div class="brand-sub">Documentation</div></div></a>
+    <div class="navbar-search"><button class="search-trigger" id="searchTrigger"><span class="search-icon">🔍</span><span>Cari dokumentasi...</span><span class="search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span></button></div>
+    <div class="navbar-actions"><button class="icon-btn" id="themeToggle">🌙</button></div>
+  </nav>
+
+  <div class="search-overlay" id="searchOverlay">
+    <div class="search-modal">
+      <div class="search-input-wrapper"><span class="search-icon">🔍</span><input type="text" class="search-input" id="searchInput" placeholder="Cari..."></div>
+      <div class="search-results" id="searchResults"></div>
+      <div class="search-footer"><span><kbd>↑</kbd><kbd>↓</kbd> navigasi</span><span><kbd>↵</kbd> buka</span><span><kbd>Esc</kbd> tutup</span></div>
+    </div>
+  </div>
+
+  <div class="layout">
+    <aside class="sidebar" id="sidebar"><nav class="sidebar-nav" id="sidebarNav"></nav></aside>
+
+    <main class="content">
+      <div class="content-inner">
+
+        <!-- Breadcrumb -->
+        <nav class="breadcrumb">
+          <a href="../index.html">Home</a>
+          <span class="breadcrumb-sep">›</span>
+          <span>User Flows</span>
+          <span class="breadcrumb-sep">›</span>
+          <span>Alur Pemilik Usaha</span>
+        </nav>
+
+        <!-- Page Header -->
+        <h1 class="page-title">Alur Pemilik Usaha</h1>
+        <p class="page-subtitle">Perjalanan seorang pemilik usaha pariwisata: dari pendaftaran hingga monitoring kunjungan dan approval reward guide.</p>
+
+        <!-- Overview -->
+        <h2 id="overview" class="section-title">Overview</h2>
+        <p>
+          Business Owner (Pemilik Usaha) adalah pemilik atau pengelola usaha pariwisata di Bali — spa, restoran,
+          operator aktivitas, toko oleh-oleh, atau jasa transport. Mereka mendaftarkan usaha di MaiMelali untuk
+          mendapatkan guide yang membawa tamu ke lokasi mereka, kemudian mengelola program reward agar guide
+          termotivasi terus merekomendasikan usaha tersebut.
+        </p>
+        <p>
+          Berbeda dengan alur guide yang bersifat reaktif (scan QR → terima poin), alur pemilik usaha bersifat
+          proaktif: mereka yang menyiapkan infrastruktur (QR code, aturan poin, offer) lalu mereview hasil
+          kunjungan dan permintaan redeem.
+        </p>
+        <div class="alert alert-info">
+          <span class="alert-icon">ℹ️</span>
+          <div>Role <code>business_owner</code> dan <code>guide</code> adalah role terpisah. Satu user hanya bisa memiliki satu role. Penggantian role memerlukan pembuatan akun baru.</div>
+        </div>
+
+        <!-- Flow Diagram -->
+        <h2 id="flow-diagram" class="section-title">Flow Diagram</h2>
+        <p>8 langkah utama yang dilalui seorang pemilik usaha dari awal hingga operasional penuh:</p>
+
+        <div class="flow-diagram">
+
+          <!-- Step 1 -->
+          <div class="flow-step" id="step-register">
+            <div class="flow-step-num">1</div>
+            <div class="flow-step-content">
+              <div class="flow-step-title">Daftar sebagai Pemilik Usaha</div>
+              <div class="flow-step-desc">
+                Kunjungi <strong>maimelali.com</strong> → klik tombol <strong>"Daftar Sekarang"</strong> → isi form
+                registrasi dengan memilih role <strong>"Pemilik Usaha (business_owner)"</strong>. Setelah submit,
+                backend memvalidasi data, membuat user baru, dan mengembalikan access token. Browser menyimpan
+                token di HttpOnly cookie dan melakukan redirect ke <code>/dashboard/business</code>.
+              </div>
+              <div class="flow-step-meta">
+                <span class="flow-meta-item">📄 app/register/page.tsx</span>
+                <span class="flow-meta-item">🔐 role selector: Guide vs Pemilik Usaha</span>
+              </div>
+              <div class="code-block" style="margin-top:12px;">
+                <div class="code-block-header">
+                  <span class="code-block-lang">http</span>
+                  <span>POST /api/v1/auth/register</span>
+                </div>
+                <pre><code class="language-json">{
+  "name": "Budi Santoso",
+  "email": "budi@spatradisional.com",
+  "password": "password123",
+  "role": "business_owner"
+}</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-connector">↓</div>
+
+          <!-- Step 2 -->
+          <div class="flow-step" id="step-dashboard">
+            <div class="flow-step-num">2</div>
+            <div class="flow-step-content">
+              <div class="flow-step-title">Login → Dashboard Pemilik Usaha</div>
+              <div class="flow-step-desc">
+                Pertama kali login, dashboard menampilkan <strong>CTA card "Daftarkan Usahamu"</strong> karena
+                belum ada usaha yang terdaftar. Card tersebut berisi link ke <code>/dashboard/business/create</code>.
+                Setelah minimal satu usaha terdaftar, dashboard beralih menampilkan: ringkasan stats kunjungan
+                bulan ini, daftar guide aktif, dan daftar <em>pending redemptions</em> yang menunggu approval.
+              </div>
+              <div class="flow-step-meta">
+                <span class="flow-meta-item">📄 app/dashboard/business/page.tsx</span>
+              </div>
+              <div class="code-block" style="margin-top:12px;">
+                <div class="code-block-header">
+                  <span class="code-block-lang">tsx</span>
+                  <span>Conditional rendering logic</span>
+                </div>
+                <pre><code class="language-tsx">// app/dashboard/business/page.tsx
+if (businesses.length === 0) {
+  return &lt;EmptyState cta="/dashboard/business/create" /&gt;;
+}
+return &lt;BusinessDashboard businesses={businesses} /&gt;;</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-connector">↓</div>
+
+          <!-- Step 3 -->
+          <div class="flow-step" id="step-create-biz">
+            <div class="flow-step-num">3</div>
+            <div class="flow-step-content">
+              <div class="flow-step-title">Daftar Usaha (4-Langkah Form)</div>
+              <div class="flow-step-desc">
+                Form multi-step di <code>/dashboard/business/create</code> memandu pemilik usaha mengisi semua
+                informasi yang diperlukan sebelum usaha bisa menerima kunjungan guide.
+              </div>
+              <div class="flow-step-meta">
+                <span class="flow-meta-item">📄 app/dashboard/business/create/page.tsx</span>
+                <span class="flow-meta-item">🏪 POST /api/v1/businesses</span>
+              </div>
+
+              <div style="margin-top:14px; display:flex; flex-direction:column; gap:8px;">
+
+                <div class="card" style="margin:0;">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                    <div style="width:22px;height:22px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;">1</div>
+                    <strong>Info Dasar</strong>
+                  </div>
+                  <p style="margin:0;font-size:13px;">Nama usaha, deskripsi, dan kategori. Kategori yang tersedia: <code>spa</code> / <code>restaurant</code> / <code>activity</code> / <code>souvenir</code> / <code>transport</code>.</p>
+                </div>
+
+                <div class="card" style="margin:0;">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                    <div style="width:22px;height:22px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;">2</div>
+                    <strong>Kontak &amp; Lokasi</strong>
+                  </div>
+                  <p style="margin:0;font-size:13px;">Alamat lengkap, kota (default: <code>Bali</code>), nomor telepon dengan prefix <code>+62</code>, dan website (opsional).</p>
+                </div>
+
+                <div class="card" style="margin:0;">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                    <div style="width:22px;height:22px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;">3</div>
+                    <strong>Setting Poin</strong>
+                  </div>
+                  <p style="margin:0;font-size:13px;">
+                    Slider <strong>poin per kunjungan</strong> (rentang 10–1000, default 100) dan slider
+                    <strong>minimum kunjungan untuk redeem</strong> (rentang 1–50, default 1). Preview reward
+                    ditampilkan secara live saat slider digerakkan.
+                  </p>
+                </div>
+
+                <div class="card" style="margin:0;">
+                  <div style="display:flex;align-items:center;gap:10px;margin-bottom:8px;">
+                    <div style="width:22px;height:22px;background:var(--accent);border-radius:50%;display:flex;align-items:center;justify-content:center;font-size:11px;font-weight:700;color:#fff;flex-shrink:0;">4</div>
+                    <strong>Review &amp; Submit</strong>
+                  </div>
+                  <p style="margin:0;font-size:13px;">Ringkasan seluruh data yang diisi, tombol <em>Edit</em> per section untuk koreksi cepat. Submit → <code>POST /businesses</code> → redirect ke <code>/dashboard/business?created=1</code>.</p>
+                </div>
+
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-connector">↓</div>
+
+          <!-- Step 4 -->
+          <div class="flow-step" id="step-qr">
+            <div class="flow-step-num">4</div>
+            <div class="flow-step-content">
+              <div class="flow-step-title">Generate QR Code untuk Usaha</div>
+              <div class="flow-step-desc">
+                Dari dashboard business, klik <strong>"Generate QR Baru"</strong>. Backend membuat kode unik
+                dengan format <code>mai-{12 alphanumeric}</code> menggunakan <code>crypto/rand</code>.
+                QR PNG berukuran 256×256 px dibuat menggunakan library <code>skip2/go-qrcode</code> dan
+                dikirim kembali sebagai base64 data URL. Owner bisa download gambar QR untuk di-print
+                dan dipasang di lokasi usaha.
+              </div>
+              <div class="flow-step-meta">
+                <span class="flow-meta-item">⚙️ visit-service/internal/utils/qr_generator.go</span>
+                <span class="flow-meta-item">🔧 GenerateQRCode() + GenerateUniqueCode()</span>
+                <span class="flow-meta-item">📱 POST /api/v1/qr</span>
+              </div>
+              <div class="code-block" style="margin-top:12px;">
+                <div class="code-block-header">
+                  <span class="code-block-lang">http</span>
+                  <span>POST /api/v1/qr — Request Body</span>
+                </div>
+                <pre><code class="language-json">{
+  "business_id": "uuid-usaha",
+  "expires_at": "2026-12-31T23:59:59Z",
+  "label": "Pintu Masuk Utama"
+}</code></pre>
+              </div>
+              <div class="alert alert-info" style="margin-top:12px;">
+                <span class="alert-icon">📌</span>
+                <div>QR berisi URL: <code>https://maimelali.com/scan/mai-xK9mP2rTqL8n</code>. Saat guide scan, browser membuka URL ini dan frontend membaca kode dari path parameter sebelum mencatat kunjungan.</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-connector">↓</div>
+
+          <!-- Step 5 -->
+          <div class="flow-step" id="step-offer">
+            <div class="flow-step-num">5</div>
+            <div class="flow-step-content">
+              <div class="flow-step-title">Buat Penawaran (Offer)</div>
+              <div class="flow-step-desc">
+                Business owner membuat <em>offer</em> untuk menarik guide agar merekomendasikan usahanya.
+                Offer tampil di halaman <code>/dashboard/guide/offers</code> dan bisa di-browse oleh semua guide.
+                Terdapat 3 tipe offer:
+              </div>
+              <div class="flow-step-meta">
+                <span class="flow-meta-item">📄 /dashboard/business/offers (placeholder)</span>
+                <span class="flow-meta-item">🏪 POST /api/v1/offers</span>
+              </div>
+
+              <div class="table-wrapper" style="margin-top:14px;">
+                <table>
+                  <thead>
+                    <tr>
+                      <th>Tipe</th>
+                      <th>Deskripsi</th>
+                      <th>Contoh</th>
+                    </tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td><code>visits</code></td>
+                      <td>Guide dapat reward setelah mencapai jumlah kunjungan tertentu</td>
+                      <td>10 kunjungan = free spa treatment</td>
+                    </tr>
+                    <tr>
+                      <td><code>points</code></td>
+                      <td>Guide menukarkan akumulasi poin untuk reward</td>
+                      <td>500 poin = diskon 20%</td>
+                    </tr>
+                    <tr>
+                      <td><code>both</code></td>
+                      <td>Kombinasi: butuh sejumlah kunjungan DAN poin sekaligus</td>
+                      <td>5 kunjungan + 300 poin = gratis makan 2 orang</td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-connector">↓</div>
+
+          <!-- Step 6 -->
+          <div class="flow-step" id="step-monitor">
+            <div class="flow-step-num">6</div>
+            <div class="flow-step-content">
+              <div class="flow-step-title">Monitor Guide dan Kunjungan</div>
+              <div class="flow-step-desc">
+                Dashboard business menampilkan overview aktivitas secara real-time. Pemilik usaha bisa
+                melihat detail setiap guide: kapan pertama kali join, berapa kali scan QR, dan total poin
+                yang sudah di-earn oleh guide tersebut.
+              </div>
+              <div class="flow-step-meta">
+                <span class="flow-meta-item">📄 app/dashboard/business/page.tsx</span>
+                <span class="flow-meta-item">📊 GET /api/v1/visits/business/:id</span>
+                <span class="flow-meta-item">👥 GET /api/v1/businesses/:id/guides</span>
+              </div>
+
+              <div class="card" style="margin-top:14px;">
+                <strong>Widget yang ditampilkan di dashboard:</strong>
+                <ul style="margin-top:8px;margin-bottom:0;">
+                  <li>Total kunjungan bulan ini vs bulan lalu (persentase perubahan)</li>
+                  <li>Daftar guide aktif dengan visit count dan poin yang sudah di-earn</li>
+                  <li>Grafik kunjungan harian — placeholder di fase ini, akan diisi Phase 2</li>
+                  <li>Scan count per QR code (berguna jika ada beberapa QR di lokasi berbeda)</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-connector">↓</div>
+
+          <!-- Step 7 -->
+          <div class="flow-step" id="step-approve">
+            <div class="flow-step-num">7</div>
+            <div class="flow-step-content">
+              <div class="flow-step-title">Review Permintaan Redeem</div>
+              <div class="flow-step-desc">
+                Saat guide mengajukan permintaan redeem reward, pemilik usaha menerima notifikasi di
+                dashboard berupa <strong>badge merah pada bell icon</strong> yang menampilkan jumlah
+                pending redemptions. Setiap request bisa di-approve atau di-reject dengan alasan.
+              </div>
+              <div class="flow-step-meta">
+                <span class="flow-meta-item">📄 app/dashboard/business/page.tsx</span>
+                <span class="flow-meta-item">✅ PUT /api/v1/points/redemptions/:id/approve</span>
+                <span class="flow-meta-item">❌ PUT /api/v1/points/redemptions/:id/reject</span>
+              </div>
+
+              <div class="table-wrapper" style="margin-top:14px;">
+                <table>
+                  <thead>
+                    <tr><th>Aksi</th><th>Perubahan Status</th><th>Efek pada Guide</th><th>Request Body</th></tr>
+                  </thead>
+                  <tbody>
+                    <tr>
+                      <td>Setujui</td>
+                      <td><code>pending → approved</code></td>
+                      <td>Poin dipotong, reward diberikan</td>
+                      <td>— (tidak perlu body)</td>
+                    </tr>
+                    <tr>
+                      <td>Tolak</td>
+                      <td><code>pending → rejected</code></td>
+                      <td>Poin tidak berubah, guide lihat alasan</td>
+                      <td><code>{"reason": "Stok habis"}</code></td>
+                    </tr>
+                  </tbody>
+                </table>
+              </div>
+
+              <div class="code-block" style="margin-top:12px;">
+                <div class="code-block-header">
+                  <span class="code-block-lang">sql</span>
+                  <span>DB update saat resolve redemption</span>
+                </div>
+                <pre><code class="language-sql">UPDATE redemptions
+SET
+  status       = 'approved',   -- atau 'rejected'
+  resolved_at  = NOW(),
+  resolved_by  = $1,           -- uuid business_owner
+  reason       = $2            -- diisi jika rejected
+WHERE id = $3
+  AND status = 'pending';</code></pre>
+              </div>
+            </div>
+          </div>
+
+          <div class="flow-connector">↓</div>
+
+          <!-- Step 8 -->
+          <div class="flow-step" id="step-analytics">
+            <div class="flow-step-num">8</div>
+            <div class="flow-step-content">
+              <div class="flow-step-title">Analitik &amp; Laporan</div>
+              <div class="flow-step-desc">
+                Fitur laporan lengkap tersedia di Phase 2. Saat ini dashboard menampilkan overview
+                metrics dasar. Halaman <code>/dashboard/business/reports</code> menampilkan
+                placeholder <em>"Segera Hadir"</em> namun data statistik sudah tersedia via API
+                dan bisa digunakan saat halaman laporan diimplementasikan.
+              </div>
+              <div class="flow-step-meta">
+                <span class="flow-meta-item">📄 app/dashboard/business/reports/page.tsx</span>
+                <span class="flow-meta-item">📊 GET /api/v1/visits/business/:id</span>
+              </div>
+
+              <div class="card" style="margin-top:14px;background:var(--warning-light);border-color:rgba(210,153,34,.3);">
+                <strong style="color:var(--warning-text);">Phase 2 Roadmap</strong>
+                <ul style="margin-top:8px;margin-bottom:0;color:var(--text-secondary);">
+                  <li>Tren kunjungan mingguan/bulanan dengan grafik interaktif</li>
+                  <li>Top guide berdasarkan jumlah kunjungan atau tamu yang dibawa</li>
+                  <li>Peak hours — jam-jam tersibuk berdasarkan scan QR</li>
+                  <li>Konversi offer: berapa guide yang join vs yang aktif scan</li>
+                  <li>Export laporan ke CSV / PDF</li>
+                </ul>
+              </div>
+            </div>
+          </div>
+
+        </div>
+
+        <!-- Error Scenarios -->
+        <h2 id="error-scenarios" class="section-title">Skenario Error</h2>
+        <p>Error umum yang mungkin terjadi sepanjang alur pemilik usaha, penyebabnya, dan cara menanganinya:</p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Error</th>
+                <th>Penyebab</th>
+                <th>Cara Handle</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>Business not found saat generate QR</td>
+                <td><code>business_id</code> tidak valid atau bukan milik user yang login</td>
+                <td>Validasi <code>business_id</code> ownership di handler — pastikan <code>owner_id = current_user.id</code> sebelum proses</td>
+              </tr>
+              <tr>
+                <td>Redemption already resolved</td>
+                <td>Redemption sudah di-approve atau di-reject sebelumnya</td>
+                <td>Kembalikan HTTP 409 Conflict. Cek <code>status = 'pending'</code> sebelum menjalankan UPDATE</td>
+              </tr>
+              <tr>
+                <td>Guide not in business</td>
+                <td>Guide mengajukan redeem tanpa pernah join ke usaha tersebut</td>
+                <td>Kembalikan HTTP 403. Cek keberadaan record di <code>guide_business_links</code> dengan status <code>active</code></td>
+              </tr>
+              <tr>
+                <td>QR code conflict</td>
+                <td>Code yang di-generate tidak unik — sangat jarang karena 12 karakter alphanumeric memberi 62^12 kemungkinan</td>
+                <td>Tangkap unique constraint violation dari DB, lakukan retry otomatis generate kode baru (maksimal 3x retry)</td>
+              </tr>
+              <tr>
+                <td>Unauthorized business access</td>
+                <td>Business owner mencoba mengakses data usaha milik orang lain</td>
+                <td>Middleware authorization cek <code>owner_id</code> di setiap endpoint yang bersifat resource-specific</td>
+              </tr>
+              <tr>
+                <td>Points deducted before approve</td>
+                <td>Race condition: poin guide sudah berkurang sebelum status approved</td>
+                <td>Gunakan database transaction — deduct poin dan update status redemption dalam satu atomic operation</td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Key Files -->
+        <h2 id="key-files-owner" class="section-title">File-File Penting</h2>
+        <p>Pemetaan setiap langkah alur ke file frontend dan backend yang relevan:</p>
+
+        <div class="table-wrapper">
+          <table>
+            <thead>
+              <tr>
+                <th>Step</th>
+                <th>Frontend</th>
+                <th>Backend Service</th>
+                <th>Backend File</th>
+              </tr>
+            </thead>
+            <tbody>
+              <tr>
+                <td>1. Register</td>
+                <td><code>app/register/page.tsx</code></td>
+                <td>auth-service</td>
+                <td><code>handler/auth_handler.go</code></td>
+              </tr>
+              <tr>
+                <td>2. Dashboard</td>
+                <td><code>app/dashboard/business/page.tsx</code></td>
+                <td>business + visit + point service</td>
+                <td>multiple handlers</td>
+              </tr>
+              <tr>
+                <td>3. Daftar usaha</td>
+                <td><code>app/dashboard/business/create/page.tsx</code></td>
+                <td>business-service</td>
+                <td><code>handler/business_handler.go</code></td>
+              </tr>
+              <tr>
+                <td>4. Generate QR</td>
+                <td>(from dashboard)</td>
+                <td>visit-service</td>
+                <td><code>handler/qr_handler.go</code> + <code>utils/qr_generator.go</code></td>
+              </tr>
+              <tr>
+                <td>5. Buat offer</td>
+                <td>(placeholder)</td>
+                <td>business-service</td>
+                <td><code>handler/offer_handler.go</code></td>
+              </tr>
+              <tr>
+                <td>6. Monitor</td>
+                <td><code>app/dashboard/business/page.tsx</code></td>
+                <td>visit-service</td>
+                <td><code>handler/visit_handler.go</code></td>
+              </tr>
+              <tr>
+                <td>7. Approve/Reject</td>
+                <td><code>app/dashboard/business/page.tsx</code></td>
+                <td>point-service</td>
+                <td><code>handler/redemption_handler.go</code></td>
+              </tr>
+              <tr>
+                <td>8. Analytics</td>
+                <td><code>app/dashboard/business/reports/page.tsx</code></td>
+                <td>visit-service</td>
+                <td><code>handler/visit_handler.go</code></td>
+              </tr>
+            </tbody>
+          </table>
+        </div>
+
+        <!-- Page Footer -->
+        <div class="page-footer">
+          <nav class="footer-nav">
+            <a href="guide.html" class="footer-nav-item">
+              <span class="footer-nav-label">← Sebelumnya</span>
+              <span class="footer-nav-title">Alur Guide</span>
+            </a>
+          </nav>
+          <nav class="footer-nav">
+            <a href="../database/schema.html" class="footer-nav-item" style="text-align:right;">
+              <span class="footer-nav-label">Berikutnya →</span>
+              <span class="footer-nav-title">Database Schema</span>
+            </a>
+          </nav>
+        </div>
+
+      </div>
+    </main>
+
+    <aside class="right-sidebar" id="rightSidebar">
+      <div class="right-sidebar-title">On this page</div>
+      <nav class="right-sidebar-nav" id="rightSidebarNav"></nav>
+    </aside>
+  </div>
+
+  <div class="chat-widget" id="chatWidget">
+    <button class="chat-fab" id="chatFab">💬</button>
+    <div class="chat-panel" id="chatPanel">
+      <div class="chat-header">
+        <div class="chat-header-icon">🤖</div>
+        <div><div class="chat-header-title">Docs Assistant</div><div class="chat-header-sub">OpenRouter AI</div></div>
+        <div class="chat-header-actions">
+          <button class="chat-btn-sm" id="chatClear">🗑</button>
+          <button class="chat-btn-sm" id="chatClose">✕</button>
+        </div>
+      </div>
+      <div class="chat-api-key-prompt" style="display:none;flex-direction:column;gap:12px;padding:20px;">
+        <p>Masukkan Gemini API Key untuk mengaktifkan Docs Assistant.<br><a href="https://aistudio.google.com/app/apikey" target="_blank">Dapatkan gratis →</a></p>
+        <input type="password" class="chat-api-input" id="apiKeyInput" placeholder="AIza...">
+        <button class="chat-save-key-btn" id="saveApiKey">Simpan</button>
+      </div>
+      <div class="chat-main-ui" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+        <div class="chat-messages" id="chatMessages"></div>
+        <div class="quick-actions" id="quickActions">
+          <button class="quick-action-btn">Di mana kode untuk generate QR?</button>
+          <button class="quick-action-btn">Cara tambah reward baru?</button>
+          <button class="quick-action-btn">Bagaimana approve redemption bekerja?</button>
+          <button class="quick-action-btn">Dimana file business service handler?</button>
+        </div>
+        <div class="chat-input-area">
+          <input type="text" class="chat-text-input" id="chatInput" placeholder="Tanya tentang alur pemilik usaha...">
+          <button class="chat-send-btn" id="chatSend">➤</button>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+  <script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+  <script src="../assets/docs.js"></script>
+</body>
+</html>

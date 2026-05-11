@@ -1,0 +1,471 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <meta name="page-context" content="Frontend Pages and Routes Documentation — Next.js 14">
+  <title>Pages &amp; Routes — MaiMelali Docs</title>
+  <link rel="stylesheet" href="../assets/style.css">
+  <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/styles/github-dark.min.css">
+</head>
+<body>
+<nav class="navbar">
+  <button class="icon-btn sidebar-toggle" id="sidebarToggle">☰</button>
+  <a href="../index.html" class="navbar-brand">
+    <div class="logo-mark">M</div>
+    <div><div>MaiMelali</div><div class="brand-sub">Documentation</div></div>
+  </a>
+  <div class="navbar-search">
+    <button class="search-trigger" id="searchTrigger">
+      <span class="search-icon">🔍</span><span>Cari dokumentasi...</span>
+      <span class="search-kbd"><kbd>⌘</kbd><kbd>K</kbd></span>
+    </button>
+  </div>
+  <div class="navbar-actions">
+    <button class="icon-btn" id="themeToggle">🌙</button>
+  </div>
+</nav>
+
+<div class="search-overlay" id="searchOverlay">
+  <div class="search-modal">
+    <div class="search-input-wrapper">
+      <span class="search-icon">🔍</span>
+      <input type="text" class="search-input" id="searchInput" placeholder="Cari endpoint, halaman, tabel...">
+    </div>
+    <div class="search-results" id="searchResults"></div>
+    <div class="search-footer"><span><kbd>↑</kbd><kbd>↓</kbd></span><span><kbd>↵</kbd></span><span><kbd>Esc</kbd></span></div>
+  </div>
+</div>
+
+<div class="layout">
+  <aside class="sidebar" id="sidebar"><nav class="sidebar-nav" id="sidebarNav"></nav></aside>
+
+  <main class="content">
+    <div class="content-inner">
+
+      <div class="breadcrumb">
+        <a href="../index.html">Home</a><span class="breadcrumb-sep">/</span>
+        <span>Frontend</span><span class="breadcrumb-sep">/</span>
+        <span>Pages &amp; Routes</span>
+      </div>
+
+      <h1 class="page-title">Pages &amp; Routes</h1>
+      <p class="page-subtitle">19 halaman Next.js 14 App Router. Semua halaman <code>/dashboard/*</code> dilindungi oleh <code>middleware.ts</code>.</p>
+
+      <!-- ROUTE TABLE -->
+      <h2 class="section-title" id="route-table">Semua Routes</h2>
+      <div class="table-wrapper">
+        <table>
+          <thead>
+            <tr>
+              <th>Route</th>
+              <th>File</th>
+              <th>Auth</th>
+              <th>Role</th>
+              <th>Deskripsi</th>
+            </tr>
+          </thead>
+          <tbody>
+            <tr>
+              <td>/</td>
+              <td>app/page.tsx</td>
+              <td>❌</td>
+              <td><span class="badge badge-public">public</span></td>
+              <td>Landing page dengan semua sections (static)</td>
+            </tr>
+            <tr>
+              <td>/login</td>
+              <td>app/login/page.tsx</td>
+              <td>❌</td>
+              <td><span class="badge badge-public">public</span></td>
+              <td>Form login</td>
+            </tr>
+            <tr>
+              <td>/register</td>
+              <td>app/register/page.tsx</td>
+              <td>❌</td>
+              <td><span class="badge badge-public">public</span></td>
+              <td>Form register + pilih role (Guide / Pemilik Usaha)</td>
+            </tr>
+            <tr style="background:var(--accent-light)">
+              <td>/dashboard/guide</td>
+              <td>app/dashboard/guide/page.tsx</td>
+              <td>✅</td>
+              <td><span class="badge badge-guide">guide</span></td>
+              <td>Overview poin, kunjungan, transaksi, redemption</td>
+            </tr>
+            <tr>
+              <td>/dashboard/guide/scan</td>
+              <td>app/dashboard/guide/scan/page.tsx</td>
+              <td>✅</td>
+              <td><span class="badge badge-guide">guide</span></td>
+              <td>QR scanner (BarcodeDetector API + manual fallback)</td>
+            </tr>
+            <tr>
+              <td>/dashboard/guide/offers</td>
+              <td>app/dashboard/guide/offers/page.tsx</td>
+              <td>✅</td>
+              <td><span class="badge badge-guide">guide</span></td>
+              <td>Browse penawaran, filter kategori, join usaha</td>
+            </tr>
+            <tr>
+              <td>/dashboard/guide/history</td>
+              <td>app/dashboard/guide/history/page.tsx</td>
+              <td>✅</td>
+              <td><span class="badge badge-guide">guide</span></td>
+              <td>Riwayat kunjungan (placeholder)</td>
+            </tr>
+            <tr>
+              <td>/dashboard/guide/rewards</td>
+              <td>app/dashboard/guide/rewards/page.tsx</td>
+              <td>✅</td>
+              <td><span class="badge badge-guide">guide</span></td>
+              <td>Tukar reward (placeholder)</td>
+            </tr>
+            <tr>
+              <td>/dashboard/guide/settings</td>
+              <td>app/dashboard/guide/settings/page.tsx</td>
+              <td>✅</td>
+              <td><span class="badge badge-guide">guide</span></td>
+              <td>Pengaturan akun (placeholder)</td>
+            </tr>
+            <tr style="background:var(--blue-light)">
+              <td>/dashboard/business</td>
+              <td>app/dashboard/business/page.tsx</td>
+              <td>✅</td>
+              <td><span class="badge badge-owner">business_owner</span></td>
+              <td>Overview usaha, guide, pending redemption</td>
+            </tr>
+            <tr>
+              <td>/dashboard/business/create</td>
+              <td>app/dashboard/business/create/page.tsx</td>
+              <td>✅</td>
+              <td><span class="badge badge-owner">business_owner</span></td>
+              <td>Form 4-langkah daftar usaha baru</td>
+            </tr>
+            <tr>
+              <td>/dashboard/business/guides</td>
+              <td>app/dashboard/business/guides/page.tsx</td>
+              <td>✅</td>
+              <td><span class="badge badge-owner">business_owner</span></td>
+              <td>Kelola guide (placeholder)</td>
+            </tr>
+            <tr>
+              <td>/dashboard/business/offers</td>
+              <td>app/dashboard/business/offers/page.tsx</td>
+              <td>✅</td>
+              <td><span class="badge badge-owner">business_owner</span></td>
+              <td>Penawaran saya (placeholder)</td>
+            </tr>
+            <tr>
+              <td>/dashboard/business/reports</td>
+              <td>app/dashboard/business/reports/page.tsx</td>
+              <td>✅</td>
+              <td><span class="badge badge-owner">business_owner</span></td>
+              <td>Laporan &amp; analitik (placeholder)</td>
+            </tr>
+            <tr>
+              <td>/dashboard/business/settings</td>
+              <td>app/dashboard/business/settings/page.tsx</td>
+              <td>✅</td>
+              <td><span class="badge badge-owner">business_owner</span></td>
+              <td>Pengaturan usaha (placeholder)</td>
+            </tr>
+          </tbody>
+        </table>
+      </div>
+
+      <div class="alert alert-info">
+        <span class="alert-icon">ℹ️</span>
+        <div>Total <strong>19 halaman</strong> di production build (termasuk Not Found dan placeholder pages). Semua menggunakan Next.js 14 App Router — <strong>tidak ada</strong> Pages Router.</div>
+      </div>
+
+      <!-- MIDDLEWARE -->
+      <h2 class="section-title" id="middleware">Auth Middleware</h2>
+      <p>File <code>middleware.ts</code> di root <code>frontend/</code> melindungi semua route <code>/dashboard/*</code>.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">typescript</span></div>
+        <pre><code class="language-typescript">// frontend/middleware.ts
+import { NextResponse } from 'next/server'
+import type { NextRequest } from 'next/server'
+
+export function middleware(request: NextRequest) {
+  const token = request.cookies.get('mm_refresh_token')?.value
+  const { pathname } = request.nextUrl
+
+  if (pathname.startsWith('/dashboard') && !token) {
+    const loginUrl = new URL('/login', request.url)
+    loginUrl.searchParams.set('redirect', pathname)
+    return NextResponse.redirect(loginUrl)
+  }
+  return NextResponse.next()
+}
+
+export const config = {
+  matcher: ['/dashboard/:path*']
+}</code></pre>
+      </div>
+      <div class="alert alert-warning">
+        <span class="alert-icon">⚠️</span>
+        <div>Middleware berjalan di Edge Runtime dan hanya bisa baca <strong>cookies</strong>, bukan <code>localStorage</code>. Access token di localStorage diverifikasi oleh interceptor axios di client-side.</div>
+      </div>
+
+      <!-- DASHBOARD GUIDE -->
+      <h2 class="section-title" id="dash-guide">Dashboard Guide — Detail</h2>
+      <p>File: <code>app/dashboard/guide/page.tsx</code></p>
+      <h3 class="subsection-title">Data Fetching</h3>
+      <p>Menggunakan <code>Promise.allSettled</code> untuk fetch 4 API secara paralel. Partial failure tidak break halaman.</p>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">typescript</span></div>
+        <pre><code class="language-typescript">const [balanceRes, statsRes, txRes, redemptionsRes] = await Promise.allSettled([
+  pointService.getBalance(),
+  visitService.getGuideStats(),
+  pointService.getTransactions(5),
+  pointService.getRedemptions(3),
+])
+
+// Partial failures handled gracefully:
+const balance = balanceRes.status === 'fulfilled'
+  ? balanceRes.value.data.data
+  : { total_balance: 0 }</code></pre>
+      </div>
+
+      <h3 class="subsection-title">API yang Dipanggil</h3>
+      <div class="table-wrapper"><table>
+        <thead><tr><th>API</th><th>Endpoint</th><th>Data Ditampilkan</th></tr></thead>
+        <tbody>
+          <tr><td>Point Service</td><td>GET /points/balance</td><td>Total Poin di stats card</td></tr>
+          <tr><td>Visit Service</td><td>GET /visits/guide</td><td>Total Kunjungan, Kunjungan Bulan Ini, Top Businesses</td></tr>
+          <tr><td>Point Service</td><td>GET /points/transactions?per_page=5</td><td>5 transaksi terbaru di timeline</td></tr>
+          <tr><td>Point Service</td><td>GET /points/redemptions?per_page=3</td><td>Status redemption terbaru</td></tr>
+        </tbody>
+      </table></div>
+
+      <!-- SCAN PAGE -->
+      <h2 class="section-title" id="scan">QR Scanner Page — Detail</h2>
+      <p>File: <code>app/dashboard/guide/scan/page.tsx</code></p>
+      <h3 class="subsection-title">ScanPhase State Machine</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">typescript</span></div>
+        <pre><code class="language-typescript">type ScanPhase =
+  | 'scanning'     // Kamera aktif, mendeteksi QR
+  | 'validating'   // GET /qr/scan/:code — verifikasi ke backend
+  | 'confirming'   // Tampil konfirmasi: nama usaha + poin
+  | 'submitting'   // POST /visits — catat kunjungan
+  | 'success'      // Berhasil! Tampil poin yang didapat
+  | 'error'        // Error dengan pesan + tombol "Coba Lagi"</code></pre>
+      </div>
+      <h3 class="subsection-title">BarcodeDetector API</h3>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">typescript</span></div>
+        <pre><code class="language-typescript">// Cek dukungan browser
+const supported = 'BarcodeDetector' in window
+  && (await BarcodeDetector.getSupportedFormats()).includes('qr_code')
+
+// Setup detector
+const detector = new BarcodeDetector({ formats: ['qr_code'] })
+
+// Scan loop — setiap 300ms
+const interval = setInterval(async () => {
+  if (phase !== 'scanning' || !videoRef.current) return
+  ctx.drawImage(videoRef.current, 0, 0, 640, 480)
+  const barcodes = await detector.detect(canvasRef.current!)
+  if (barcodes.length > 0) {
+    clearInterval(interval)
+    const code = extractCodeFromURL(barcodes[0].rawValue)
+    if (code) handleValidate(code)
+  }
+}, 300)
+
+// Extract kode dari URL maimelali.com/scan/mai-xxx
+function extractCodeFromURL(raw: string): string | null {
+  const match = raw.match(/\/scan\/(mai-[a-zA-Z0-9]+)/)
+  return match ? match[1] : (raw.startsWith('mai-') ? raw : null)
+}</code></pre>
+      </div>
+
+      <!-- CREATE BIZ -->
+      <h2 class="section-title" id="create-biz">Create Business Form — Detail</h2>
+      <p>File: <code>app/dashboard/business/create/page.tsx</code></p>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Info Dasar</div>
+            <div class="step-desc">Nama usaha, deskripsi, kategori (selector pill). Validasi: nama min 3 char, deskripsi min 20 char.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Kontak &amp; Lokasi</div>
+            <div class="step-desc">Alamat lengkap, kota, nomor telepon (prefix +62 chip), website opsional.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">Setting Poin</div>
+            <div class="step-desc">Range slider poin per kunjungan (10–1000, default 100). Range slider min kunjungan redeem (1–50). Live preview reward card.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">Review &amp; Submit</div>
+            <div class="step-desc">Ringkasan semua data dengan tombol Edit per section. Submit → POST /businesses → redirect ke /dashboard/business?created=1</div>
+          </div>
+        </div>
+      </div>
+
+      <!-- OFFERS PAGE -->
+      <h2 class="section-title" id="offers-guide">Offers Page — Detail</h2>
+      <p>File: <code>app/dashboard/guide/offers/page.tsx</code></p>
+      <div class="card">
+        <h3 class="subsection-title" style="margin-top:0">Fitur Utama</h3>
+        <ul>
+          <li><strong>Category filter pills</strong>: Semua | Spa | Restoran | Aktivitas | Oleh-oleh | Transport</li>
+          <li><strong>Pre-fetch joinedIds</strong>: <code>Set&lt;string&gt;</code> dari <code>getMyBusinessesGuide()</code> → tampil "Sudah terdaftar ✓" tanpa request tambahan per card</li>
+          <li><strong>OfferCard</strong>: business name, category badge, title, reward desc, poin/kunjungan, days_remaining countdown</li>
+          <li><strong>OfferModal</strong>: detail lengkap + join button → panggil <code>businessService.joinBusiness(id)</code></li>
+          <li><strong>Pagination</strong>: tombol prev/next, info "Halaman X dari Y"</li>
+          <li><strong>6 CardSkeleton</strong> saat loading data</li>
+        </ul>
+      </div>
+
+      <!-- ADDING PAGE -->
+      <h2 class="section-title" id="adding-page">Menambah Halaman Baru</h2>
+      <div class="steps">
+        <div class="step">
+          <div class="step-num">1</div>
+          <div class="step-content">
+            <div class="step-title">Buat file page.tsx</div>
+            <div class="step-desc"><code>touch app/new-section/page.tsx</code></div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">2</div>
+          <div class="step-content">
+            <div class="step-title">Tambah "use client" kalau butuh hooks</div>
+            <div class="step-desc">Baris pertama: <code>"use client"</code>. Wajib kalau pakai useState, useEffect, event handlers.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">3</div>
+          <div class="step-content">
+            <div class="step-title">Auth check (kalau protected)</div>
+            <div class="step-desc">Cek <code>getUser()</code> dari lib/auth.ts, redirect ke /login jika null.</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">4</div>
+          <div class="step-content">
+            <div class="step-title">Tambah ke sidebar nav (jika perlu)</div>
+            <div class="step-desc">Update array nav links di parent dashboard page (mis. <code>app/dashboard/guide/page.tsx</code>).</div>
+          </div>
+        </div>
+        <div class="step">
+          <div class="step-num">5</div>
+          <div class="step-content">
+            <div class="step-title">TypeScript check</div>
+            <div class="step-desc"><code>npx tsc --noEmit</code> — harus zero errors sebelum commit.</div>
+          </div>
+        </div>
+      </div>
+      <div class="code-block">
+        <div class="code-block-header"><span class="code-block-lang">tsx</span></div>
+        <pre><code class="language-tsx">"use client"
+import { useEffect, useState } from "react"
+import { useRouter } from "next/navigation"
+import { getUser, UserProfile } from "@/lib/auth"
+
+export default function NewProtectedPage() {
+  const router   = useRouter()
+  const [user, setUser]     = useState&lt;UserProfile | null&gt;(null)
+  const [loading, setLoading] = useState(true)
+
+  useEffect(() => {
+    const u = getUser()
+    if (!u) { router.push("/login"); return }
+    setUser(u)
+    setLoading(false)
+  }, [router])
+
+  if (loading) return (
+    &lt;div className="min-h-screen bg-cream flex items-center justify-center"&gt;
+      &lt;div className="animate-spin text-teal text-2xl"&gt;⏳&lt;/div&gt;
+    &lt;/div&gt;
+  )
+
+  return (
+    &lt;div className="min-h-screen bg-cream"&gt;
+      &lt;div className="max-w-2xl mx-auto px-4 py-10"&gt;
+        &lt;h1 className="text-2xl font-bold"&gt;Halaman Baru&lt;/h1&gt;
+        &lt;p className="text-gray-500"&gt;Halo, {user?.name}!&lt;/p&gt;
+      &lt;/div&gt;
+    &lt;/div&gt;
+  )
+}</code></pre>
+      </div>
+
+      <footer class="page-footer">
+        <div class="footer-nav">
+          <a href="components.html" class="footer-nav-item">
+            <span class="footer-nav-label">← Sebelumnya</span>
+            <span class="footer-nav-title">Components</span>
+          </a>
+        </div>
+        <div class="footer-copy">MaiMelali Docs · Frontend</div>
+        <div class="footer-nav">
+          <a href="../flow/guide.html" class="footer-nav-item" style="text-align:right">
+            <span class="footer-nav-label">Selanjutnya →</span>
+            <span class="footer-nav-title">Alur Guide</span>
+          </a>
+        </div>
+      </footer>
+    </div>
+  </main>
+
+  <aside class="right-sidebar" id="rightSidebar">
+    <div class="right-sidebar-title">On this page</div>
+    <nav class="right-sidebar-nav" id="rightSidebarNav"></nav>
+  </aside>
+</div>
+
+<div class="chat-widget" id="chatWidget">
+  <button class="chat-fab" id="chatFab">💬</button>
+  <div class="chat-panel" id="chatPanel">
+    <div class="chat-header">
+      <div class="chat-header-icon">🤖</div>
+      <div><div class="chat-header-title">Docs Assistant</div><div class="chat-header-sub">OpenRouter AI</div></div>
+      <div class="chat-header-actions">
+        <button class="chat-btn-sm" id="chatClear">🗑</button>
+        <button class="chat-btn-sm" id="chatClose">✕</button>
+      </div>
+    </div>
+    <div class="chat-api-key-prompt" style="display:none;flex-direction:column;gap:12px;padding:20px;">
+      <p>Masukkan Gemini API Key.<br><a href="https://aistudio.google.com/app/apikey" target="_blank">Dapatkan gratis →</a></p>
+      <input type="password" class="chat-api-input" id="apiKeyInput" placeholder="AIza...">
+      <button class="chat-save-key-btn" id="saveApiKey">Simpan</button>
+    </div>
+    <div class="chat-main-ui" style="display:flex;flex-direction:column;flex:1;min-height:0;">
+      <div class="chat-messages" id="chatMessages"></div>
+      <div class="quick-actions" id="quickActions">
+        <button class="quick-action-btn">Cara tambah halaman baru?</button>
+        <button class="quick-action-btn">Halaman mana yang butuh auth?</button>
+        <button class="quick-action-btn">API apa yang dipanggil di dashboard?</button>
+        <button class="quick-action-btn">Cara protect route di Next.js?</button>
+      </div>
+      <div class="chat-input-area">
+        <input type="text" class="chat-text-input" id="chatInput" placeholder="Tanya tentang pages...">
+        <button class="chat-send-btn" id="chatSend">➤</button>
+      </div>
+    </div>
+  </div>
+</div>
+
+<script src="https://cdnjs.cloudflare.com/ajax/libs/highlight.js/11.9.0/highlight.min.js"></script>
+<script src="https://cdn.jsdelivr.net/npm/marked/marked.min.js"></script>
+<script src="../assets/docs.js"></script>
+</body>
+</html>
